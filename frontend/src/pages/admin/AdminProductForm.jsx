@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import * as productService from '../../services/admin/productService';
 import * as categoryService from '../../services/admin/categoryService';
@@ -49,6 +49,8 @@ export default function AdminProductForm() {
   const [settingPrimaryId, setSettingPrimaryId] = useState(null);
   const [generatingSku, setGeneratingSku] = useState(false);
   const [lastCreated, setLastCreated] = useState(null);
+  const imageInputRef = useRef(null);
+  const videoInputRef = useRef(null);
 
   // Revoke the object URLs whenever the selection changes or the page unmounts,
   // otherwise each preview leaks memory for the life of the tab.
@@ -151,6 +153,8 @@ export default function AdminProductForm() {
         setNewImagePreviews([]);
         setNewVideo(null);
         setRemoveVideo(false);
+        if (imageInputRef.current) imageInputRef.current.value = '';
+        if (videoInputRef.current) videoInputRef.current.value = '';
         loadProduct();
       } else {
         const created = await productService.createProduct(payload);
@@ -171,6 +175,8 @@ export default function AdminProductForm() {
     setNewVideo(null);
     setRemoveVideo(false);
     setLastCreated(null);
+    if (imageInputRef.current) imageInputRef.current.value = '';
+    if (videoInputRef.current) videoInputRef.current.value = '';
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -367,6 +373,7 @@ export default function AdminProductForm() {
           )}
 
           <input
+            ref={imageInputRef}
             type="file"
             accept="image/*"
             multiple
@@ -397,6 +404,7 @@ export default function AdminProductForm() {
             <p className="mb-3 text-xs text-slate-400">No video uploaded yet.</p>
           )}
           <input
+            ref={videoInputRef}
             type="file"
             accept="video/mp4,video/quicktime,video/webm,video/x-m4v"
             disabled={saving}
