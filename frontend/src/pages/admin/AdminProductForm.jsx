@@ -19,14 +19,14 @@ const EMPTY = {
   price: '',
   sale_price: '',
   cost_price: '',
-  weight: '',
+  weight: 1,
   has_variations: false,
   status: true,
   featured: false,
   new_arrival: false,
   best_seller: false,
   show_in_basket: false,
-  stock_quantity: '',
+  stock_quantity: 10,
   low_stock_threshold: 5,
 };
 
