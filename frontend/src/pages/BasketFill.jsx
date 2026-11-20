@@ -4,6 +4,7 @@ import * as catalogService from '../services/catalogService';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import { formatCurrency, extractErrorMessage } from '../utils/format';
+import { trackEvent } from '../utils/analytics';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
 import EmptyState from '../components/ui/EmptyState';
 import Pagination from '../components/ui/Pagination';
@@ -34,6 +35,18 @@ export default function BasketFill() {
 
   async function handleAdd(product, variationId, quantity) {
     await addBasketItem(cartBasketId, { product_id: product.id, product_variation_id: variationId, quantity });
+    trackEvent('add_to_cart', {
+      currency: 'PKR',
+      value: product.current_price * quantity,
+      items: [
+        {
+          item_id: String(product.id),
+          item_name: product.name,
+          price: product.current_price,
+          quantity,
+        },
+      ],
+    });
   }
 
   async function handleRemoveItem(itemId) {

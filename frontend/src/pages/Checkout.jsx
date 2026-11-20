@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
@@ -9,6 +9,7 @@ import * as catalogService from '../services/catalogService';
 import * as orderService from '../services/orderService';
 import { setAuthToken, clearCartToken } from '../services/api';
 import { formatCurrency, extractErrorMessage } from '../utils/format';
+import { trackEvent } from '../utils/analytics';
 import { isValidPhone, isValidEmail, sanitizePhoneDigits, formatPhoneDisplay } from '../utils/validators';
 import Button from '../components/ui/Button';
 import { Input, PasswordInput, Textarea, Checkbox } from '../components/ui/FormField';
@@ -65,6 +66,23 @@ export default function Checkout() {
   const [loginForm, setLoginForm] = useState({ email: '', password: '' });
   const [loginError, setLoginError] = useState('');
   const [loggingIn, setLoggingIn] = useState(false);
+  const checkoutTracked = useRef(false);
+
+  useEffect(() => {
+    if (checkoutTracked.current || items.length === 0) return;
+    checkoutTracked.current = true;
+    trackEvent('begin_checkout', {
+      currency: 'PKR',
+      value: subtotal,
+      items: items.map((item) => ({
+        item_id: String(item.product.id),
+        item_name: item.product.name,
+        price: item.quantity ? item.line_total / item.quantity : item.line_total,
+        quantity: item.quantity,
+      })),
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items]);
 
   function validate() {
     if (!useNewAddress) return true;
@@ -218,6 +236,19 @@ export default function Checkout() {
       }
 
       const order = await orderService.checkout(payload);
+
+      trackEvent('purchase', {
+        transaction_id: order.order_number,
+        currency: 'PKR',
+        value: order.total,
+        shipping: order.shipping_amount,
+        items: (order.items || []).map((item) => ({
+          item_id: String(item.product_id ?? item.product_slug ?? item.product_name),
+          item_name: item.product_name,
+          price: item.price,
+          quantity: item.quantity,
+        })),
+      });
 
       // A first-time guest checkout creates an account behind the scenes so
       // the order can be tracked — log the browser into it transparently.

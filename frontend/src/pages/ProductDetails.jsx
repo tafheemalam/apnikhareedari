@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useSite } from '../context/SiteContext';
 import { formatCurrency, formatDate, extractErrorMessage } from '../utils/format';
+import { trackEvent } from '../utils/analytics';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
 import ErrorState from '../components/ui/ErrorState';
 import StarRating from '../components/ui/StarRating';
@@ -206,6 +207,23 @@ export default function ProductDetails() {
     ],
   };
 
+  function trackAddToCart() {
+    const price = selectedVariation?.current_price ?? product.current_price;
+    trackEvent('add_to_cart', {
+      currency: 'PKR',
+      value: price * quantity,
+      items: [
+        {
+          item_id: String(product.id),
+          item_name: product.name,
+          item_category: product.category?.name,
+          price,
+          quantity,
+        },
+      ],
+    });
+  }
+
   async function handleAddToCart() {
     if (!canAddToCart) {
       toast.error('Please select all options first');
@@ -218,6 +236,7 @@ export default function ProductDetails() {
         product_variation_id: selectedVariation?.id,
         quantity,
       });
+      trackAddToCart();
       toast.success('Added to cart');
     } catch (err) {
       toast.error(extractErrorMessage(err, 'Could not add to cart'));
@@ -238,6 +257,7 @@ export default function ProductDetails() {
         product_variation_id: selectedVariation?.id,
         quantity,
       });
+      trackAddToCart();
       navigate('/checkout');
     } catch (err) {
       toast.error(extractErrorMessage(err, 'Could not add to cart'));
@@ -291,7 +311,7 @@ export default function ProductDetails() {
     <div className="mx-auto max-w-7xl px-4 py-8">
       <Seo
         title={product.name}
-        description={product.short_description || product.description}
+        description={`${formatCurrency(product.current_price)} · Cash on Delivery · ${product.short_description || product.description}`}
         path={`/products/${product.slug}`}
         image={productImages[0]}
         type="product"
