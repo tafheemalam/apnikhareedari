@@ -8,7 +8,7 @@ export default function Analytics() {
   const location = useLocation();
 
   useEffect(() => {
-    if (typeof window.gtag !== 'function') return;
+    if (typeof window.gtag !== 'function' && typeof window.fbq !== 'function') return;
 
     // Pages that fetch their own data before rendering <Seo> (product,
     // category) don't have their real <title> set yet on the next tick, so
@@ -20,11 +20,16 @@ export default function Analytics() {
       sent = true;
       observer.disconnect();
       clearTimeout(ceiling);
-      window.gtag('event', 'page_view', {
-        page_path: location.pathname + location.search,
-        page_location: window.location.href,
-        page_title: document.title,
-      });
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', 'page_view', {
+          page_path: location.pathname + location.search,
+          page_location: window.location.href,
+          page_title: document.title,
+        });
+      }
+      if (typeof window.fbq === 'function') {
+        window.fbq('track', 'PageView');
+      }
     };
 
     const titleEl = document.querySelector('title');

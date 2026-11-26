@@ -62,6 +62,23 @@ export default function ProductDetails() {
   }, [slug]);
 
   useEffect(() => {
+    if (!product) return;
+    trackEvent('view_item', {
+      currency: 'PKR',
+      value: product.current_price,
+      items: [
+        {
+          item_id: String(product.id),
+          item_name: product.name,
+          item_category: product.category?.name,
+          price: product.current_price,
+          quantity: 1,
+        },
+      ],
+    });
+  }, [product]);
+
+  useEffect(() => {
     if (!isAuthenticated || !product) {
       setInWishlist(false);
       return;
