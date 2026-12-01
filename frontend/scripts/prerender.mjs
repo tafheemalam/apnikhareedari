@@ -30,6 +30,16 @@ async function main() {
   const categories = await fetchCategories();
   const template = await readFile(path.join(distDir, 'index.html'), 'utf-8');
 
+  // Pristine copy of the Vite-built shell, saved before Home's writePage()
+  // below overwrites dist/index.html with homepage-specific content. nginx
+  // falls back to this (not index.html) for any /categories/* or /products/*
+  // URL whose own prerendered file doesn't exist yet (new, not yet rebuilt)
+  // or no longer exists (deleted/renamed) — otherwise those URLs would
+  // inherit the homepage's <title>/canonical/JSON-LD, which misleads
+  // crawlers into treating them as homepage duplicates instead of letting
+  // the client-rendered app show real content or a proper not-found state.
+  await writeFile(path.join(distDir, 'app-shell.html'), template, 'utf-8');
+
   async function writePage(routePath, rawHtml) {
     const headTags = rawHtml.match(headTagPattern) || [];
     const bodyHtml = rawHtml.replace(headTagPattern, '');
