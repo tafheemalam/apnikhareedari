@@ -27,12 +27,12 @@ const SORT_OPTIONS = [
   { value: 'best_selling', label: 'Best Selling' },
 ];
 
-export default function ProductListing({ mode = 'shop' }) {
+export default function ProductListing({ mode = 'shop', initialData } = {}) {
   const { categorySlug } = useParams();
   const { categories } = useSite();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [result, setResult] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [result, setResult] = useState(initialData ?? null);
+  const [loading, setLoading] = useState(!initialData);
   const [error, setError] = useState(false);
   const [filters, setFilters] = useState({
     min_price: searchParams.get('min_price') || '',

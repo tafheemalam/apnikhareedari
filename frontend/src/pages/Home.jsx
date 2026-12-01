@@ -79,11 +79,21 @@ function ProductRow({ title, products, viewAllHref, loading }) {
   );
 }
 
-export default function Home() {
+export default function Home({ initialData } = {}) {
   const { categories, settings } = useSite();
-  const [state, setState] = useState({ featured: [], newArrivals: [], bestSellers: [], onSale: [], loading: true });
-  const [banners, setBanners] = useState([]);
-  const [bannersLoaded, setBannersLoaded] = useState(false);
+  const [state, setState] = useState(
+    initialData
+      ? {
+          featured: initialData.featured,
+          newArrivals: initialData.newArrivals,
+          bestSellers: initialData.bestSellers,
+          onSale: initialData.onSale,
+          loading: false,
+        }
+      : { featured: [], newArrivals: [], bestSellers: [], onSale: [], loading: true },
+  );
+  const [banners, setBanners] = useState(initialData ? initialData.banners : []);
+  const [bannersLoaded, setBannersLoaded] = useState(!!initialData);
 
   const jsonLd = [
     {

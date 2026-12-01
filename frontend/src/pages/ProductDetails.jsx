@@ -21,7 +21,7 @@ function findColorOption(options) {
   return options.find((opt) => opt.attribute_name.toLowerCase() === 'color' || opt.attribute_name.toLowerCase() === 'colour');
 }
 
-export default function ProductDetails() {
+export default function ProductDetails({ initialData } = {}) {
   const { slug } = useParams();
   const { addItem } = useCart();
   const { isAuthenticated } = useAuth();
@@ -29,8 +29,8 @@ export default function ProductDetails() {
   const toast = useToast();
   const navigate = useNavigate();
 
-  const [product, setProduct] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [product, setProduct] = useState(initialData ?? null);
+  const [loading, setLoading] = useState(!initialData);
   const [error, setError] = useState(false);
   const [activeImage, setActiveImage] = useState(0);
   const [showingVideo, setShowingVideo] = useState(false);
