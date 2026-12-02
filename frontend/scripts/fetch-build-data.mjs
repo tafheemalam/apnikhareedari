@@ -1,21 +1,53 @@
 const API_BASE = 'https://apnikhareedari.pk/api';
 
+// The backend throttles every api/* route to 120 req/min per IP (see
+// backend/app/Providers/AppServiceProvider.php). A full prerender burst
+// (200+ product detail fetches, dozens of category listings) can exceed that
+// in well under a minute. Laravel's 429 response is valid JSON with no
+// `data` field — not a thrown error — so without this wrapper, a throttled
+// request silently produced `undefined` and got dropped with zero warning
+// anywhere (this is exactly how 85 of 202 products vanished from a build
+// without a single log line about it). Every build-time API call goes
+// through this so a 429 is retried with backoff (honoring `Retry-After`
+// when present) instead of silently vanishing.
+async function apiFetch(url, { retries = 7, baseDelayMs = 1000 } = {}) {
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    const res = await fetch(url);
+    if (res.status === 429) {
+      if (attempt === retries) {
+        throw new Error(`Rate limited after ${retries} retries: ${url}`);
+      }
+      const retryAfter = Number(res.headers.get('retry-after'));
+      // Jitter so concurrent workers that got throttled together don't all
+      // retry in lockstep and immediately re-trip the same rate-limit window.
+      const jitter = 0.75 + Math.random() * 0.5;
+      const delay = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : baseDelayMs * 2 ** attempt * jitter;
+      await new Promise((r) => setTimeout(r, delay));
+      continue;
+    }
+    const json = await res.json();
+    if (json.success === false) {
+      throw new Error(`API error for ${url}: ${json.message || 'unknown'}`);
+    }
+    return json;
+  }
+}
+
 export async function fetchSettings() {
   try {
-    const res = await fetch(`${API_BASE}/settings/public`);
-    const json = await res.json();
+    const json = await apiFetch(`${API_BASE}/settings/public`);
     return json.data || {};
-  } catch {
+  } catch (err) {
     // Build-time network failure shouldn't break the whole deploy — fall back
     // to an empty object; prerendered pages still render, just without store details.
+    console.warn('Failed to fetch settings:', err.message);
     return {};
   }
 }
 
 export async function fetchCategories() {
   try {
-    const res = await fetch(`${API_BASE}/categories`);
-    const json = await res.json();
+    const json = await apiFetch(`${API_BASE}/categories`);
     return json.data || [];
   } catch (err) {
     console.warn('Failed to fetch categories:', err.message);
@@ -93,8 +125,7 @@ export async function fetchAllProductSlugs() {
 
 export async function fetchProductDetail(slug) {
   try {
-    const res = await fetch(`${API_BASE}/products/${slug}`);
-    const json = await res.json();
+    const json = await apiFetch(`${API_BASE}/products/${slug}`);
     return json.data;
   } catch (err) {
     console.warn(`Skipping product "${slug}": ${err.message}`);
@@ -102,7 +133,7 @@ export async function fetchProductDetail(slug) {
   }
 }
 
-export async function fetchAllProductDetails(slugs, { concurrency = 5 } = {}) {
+export async function fetchAllProductDetails(slugs, { concurrency = 3 } = {}) {
   const results = new Array(slugs.length);
   let cursor = 0;
 
@@ -114,18 +145,21 @@ export async function fetchAllProductDetails(slugs, { concurrency = 5 } = {}) {
   }
 
   await Promise.all(Array.from({ length: Math.min(concurrency, slugs.length) }, worker));
-  return results.filter(Boolean);
+  const products = results.filter(Boolean);
+  const skipped = slugs.length - products.length;
+  if (skipped > 0) {
+    console.warn(`${skipped} of ${slugs.length} products were skipped (see warnings above) — their prerendered pages were NOT updated/created this build.`);
+  }
+  return products;
 }
 
 async function fetchProducts(params) {
   const query = new URLSearchParams(params).toString();
-  const res = await fetch(`${API_BASE}/products?${query}`);
-  const json = await res.json();
+  const json = await apiFetch(`${API_BASE}/products?${query}`);
   return json.data;
 }
 
 async function fetchBanners() {
-  const res = await fetch(`${API_BASE}/banners`);
-  const json = await res.json();
+  const json = await apiFetch(`${API_BASE}/banners`);
   return json.data;
 }

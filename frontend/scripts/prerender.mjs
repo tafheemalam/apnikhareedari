@@ -109,7 +109,7 @@ async function main() {
 
   // Every active product.
   const slugs = await fetchAllProductSlugs();
-  const products = await fetchAllProductDetails(slugs, { concurrency: 5 });
+  const products = await fetchAllProductDetails(slugs, { concurrency: 3 });
   for (const product of products) {
     const rawHtml = renderPage({
       routePattern: '/products/:slug',
