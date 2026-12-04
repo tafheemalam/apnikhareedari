@@ -38,10 +38,29 @@ function SlideLink({ href, className, children }) {
 export default function HeroSlider({ banners }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  // All 9+ slides used to render with a real <img src>, so the browser fetched
+  // every one of them immediately on page load — starving bandwidth for the
+  // one image that's actually visible (the Lighthouse LCP candidate). Only
+  // ever give a real src to the active slide and the one coming up next, so
+  // the fade transition stays seamless without front-loading the rest. The
+  // initial value (not an effect) matters: this also seeds the prerendered
+  // HTML, so crawlers/first paint only ever request these 2 images too.
+  const [loadedIndexes, setLoadedIndexes] = useState(() => new Set([0, 1 % banners.length]));
 
   useEffect(() => {
     setIndex(0);
+    setLoadedIndexes(new Set([0, 1 % banners.length]));
   }, [banners]);
+
+  useEffect(() => {
+    setLoadedIndexes((prev) => {
+      if (prev.has(index) && prev.has((index + 1) % banners.length)) return prev;
+      const next = new Set(prev);
+      next.add(index);
+      next.add((index + 1) % banners.length);
+      return next;
+    });
+  }, [index, banners.length]);
 
   useEffect(() => {
     if (paused || banners.length <= 1) return;
@@ -70,7 +89,13 @@ export default function HeroSlider({ banners }) {
               i === index ? 'opacity-100' : 'pointer-events-none opacity-0'
             }`}
           >
-            <img src={banner.image_url} alt={banner.title || ''} className="h-full w-full object-cover" />
+            <img
+              src={loadedIndexes.has(i) ? banner.image_url : undefined}
+              alt={banner.title || ''}
+              className="h-full w-full object-cover"
+              fetchPriority={i === index ? 'high' : 'auto'}
+              loading={i === index ? 'eager' : 'lazy'}
+            />
             {(banner.title || banner.link_url) && (
               <div className="absolute inset-0 flex w-full items-center bg-gradient-to-r from-white/90 via-white/50 to-transparent p-6 sm:w-3/5 sm:p-12">
                 <div className="flex flex-col items-start gap-4">
