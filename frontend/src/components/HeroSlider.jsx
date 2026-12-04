@@ -105,7 +105,7 @@ export default function HeroSlider({ banners }) {
                     </h2>
                   )}
                   {banner.link_url && (
-                    <span className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-6 py-3 text-sm font-bold text-white shadow-md transition-colors group-hover:bg-emerald-700">
+                    <span className="inline-flex items-center gap-2 rounded-full bg-emerald-700 px-6 py-3 text-sm font-bold text-white shadow-md transition-colors group-hover:bg-emerald-800">
                       Shop Now
                       <ArrowIcon />
                     </span>

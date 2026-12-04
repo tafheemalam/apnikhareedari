@@ -39,7 +39,7 @@ export default function SearchBar({ className = '' }) {
       />
       <button
         type="submit"
-        className="rounded-r-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
+        className="rounded-r-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
         aria-label="Search"
       >
         🔍

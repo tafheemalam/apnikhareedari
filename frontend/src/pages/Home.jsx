@@ -160,6 +160,7 @@ export default function Home({ initialData } = {}) {
   return (
     <div>
       <Seo path="/" jsonLd={jsonLd} />
+      <h1 className="sr-only">ApniKhareedari — Online Shopping in Pakistan with Cash on Delivery</h1>
       {banners.length > 0 ? (
         <div className="mx-auto max-w-7xl px-4 pt-4 sm:pt-6">
           <HeroSlider banners={banners} />
@@ -174,9 +175,9 @@ export default function Home({ initialData } = {}) {
             <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold tracking-wide">
               Pakistan's Trusted Online Store
             </span>
-            <h1 className="max-w-xl text-3xl font-extrabold leading-tight sm:text-5xl">
+            <p className="max-w-xl text-3xl font-extrabold leading-tight sm:text-5xl">
               Shop Everything You Need, Delivered to Your Door
-            </h1>
+            </p>
             <p className="max-w-lg text-emerald-100">
               Electronics, fashion, home essentials and more — with Cash on Delivery available nationwide.
             </p>

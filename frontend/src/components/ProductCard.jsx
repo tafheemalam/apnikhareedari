@@ -49,7 +49,7 @@ export default function ProductCard({ product }) {
         <div className="mt-auto flex items-baseline gap-2 pt-1">
           <span className="text-base font-bold text-slate-900">{formatCurrency(product.current_price ?? product.price)}</span>
           {product.is_on_sale && (
-            <span className="text-xs text-slate-400 line-through">{formatCurrency(product.price)}</span>
+            <span className="text-xs text-slate-500 line-through">{formatCurrency(product.price)}</span>
           )}
         </div>
       </div>

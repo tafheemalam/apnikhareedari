@@ -145,7 +145,7 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-slate-100 py-4 text-center text-xs text-slate-400">
+      <div className="border-t border-slate-100 py-4 text-center text-xs text-slate-500">
         © {new Date().getFullYear()} {settings['store.name']}. All rights reserved.
       </div>
     </footer>

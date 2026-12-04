@@ -145,7 +145,7 @@ export default function ProductListing({ mode = 'shop', initialData } = {}) {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
       <Seo title={seoTitle} description={seoDescription} path={seoPath} noindex={mode === 'search'} jsonLd={breadcrumbJsonLd} />
-      <nav className="mb-3 text-xs text-slate-500">
+      <nav aria-label="Breadcrumb" className="mb-3 text-xs text-slate-500">
         <Link to="/" className="hover:text-emerald-700">Home</Link> /{' '}
         {mode === 'category' ? (
           categoryPath.map((cat, i) =>
@@ -262,7 +262,7 @@ export default function ProductListing({ mode = 'shop', initialData } = {}) {
 
             <button
               onClick={applyFilters}
-              className="w-full rounded-lg bg-emerald-600 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
+              className="w-full rounded-lg bg-emerald-700 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
             >
               Apply Filters
             </button>

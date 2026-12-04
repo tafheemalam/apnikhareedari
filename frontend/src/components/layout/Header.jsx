@@ -84,7 +84,7 @@ export default function Header() {
           <Link to="/cart" className="relative text-lg text-slate-700 hover:text-emerald-700" aria-label="Cart">
             🛒
             {itemsCount > 0 && (
-              <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-emerald-600 px-1 text-[10px] font-bold text-white">
+              <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-emerald-700 px-1 text-[10px] font-bold text-white">
                 {itemsCount}
               </span>
             )}
@@ -94,7 +94,7 @@ export default function Header() {
 
       <SearchBar className="px-4 pb-3 md:hidden" />
 
-      <nav className="hidden border-t border-slate-100 bg-slate-50 lg:block">
+      <nav aria-label="Category navigation" className="hidden border-t border-slate-100 bg-slate-50 lg:block">
         <div className="mx-auto flex max-w-7xl gap-6 px-4 py-2 text-sm font-medium text-slate-600">
           <NavLink
             to="/shop"
