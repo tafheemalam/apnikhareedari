@@ -40,7 +40,14 @@ async function main() {
   // the client-rendered app show real content or a proper not-found state.
   await writeFile(path.join(distDir, 'app-shell.html'), template, 'utf-8');
 
-  async function writePage(routePath, rawHtml) {
+  // Every page embeds `site` (categories/settings, the same data SiteContext
+  // otherwise re-fetches client-side on every single page) plus an optional
+  // `page` payload for the 4 routes that also prerender their own data. The
+  // client reads this once per hard load instead of discarding it and
+  // re-fetching — see src/utils/prerenderedData.js for why: that round trip
+  // was exactly why the homepage scored 54 on mobile Lighthouse (7.1s LCP,
+  // 0.583 CLS from the nav/category grid popping in late).
+  async function writePage(routePath, rawHtml, pageData) {
     const headTags = rawHtml.match(headTagPattern) || [];
     const bodyHtml = rawHtml.replace(headTagPattern, '');
 
@@ -48,6 +55,13 @@ async function main() {
     if (headTags.length) {
       page = page.replace(/<title>.*?<\/title>/s, headTags.join('\n    '));
     }
+
+    const embedded = { site: { categories, settings }, page: pageData };
+    // The `<` escape keeps a literal "</script>" inside the JSON from closing
+    // the tag early.
+    const json = JSON.stringify(embedded).replace(/</g, '\\u003c');
+    const script = `<script id="__PRERENDERED_DATA__" type="application/json">${json}</script>`;
+    page = page.replace('</body>', `${script}\n  </body>`);
 
     const outDir = path.join(distDir, routePath.replace(/^\//, ''));
     await mkdir(outDir, { recursive: true });
@@ -75,7 +89,7 @@ async function main() {
       categories,
       settings,
     });
-    await writePage('/', rawHtml);
+    await writePage('/', rawHtml, { route: 'home', data: homeData });
   }
 
   // Shop (all products, unfiltered first page).
@@ -89,7 +103,7 @@ async function main() {
       categories,
       settings,
     });
-    await writePage('/shop', rawHtml);
+    await writePage('/shop', rawHtml, { route: 'shop', data: shopData });
   }
 
   // Every category (root and nested), unfiltered first page.
@@ -104,7 +118,7 @@ async function main() {
       categories,
       settings,
     });
-    await writePage(`/categories/${cat.slug}`, rawHtml);
+    await writePage(`/categories/${cat.slug}`, rawHtml, { route: 'category', data });
   }
 
   // Every active product.
@@ -119,7 +133,7 @@ async function main() {
       categories,
       settings,
     });
-    await writePage(`/products/${product.slug}`, rawHtml);
+    await writePage(`/products/${product.slug}`, rawHtml, { route: 'product', data: product });
   }
 }
 

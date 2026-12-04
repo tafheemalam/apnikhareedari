@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import * as catalogService from '../services/catalogService';
 import ProductCard from '../components/ProductCard';
 import HeroSlider from '../components/HeroSlider';
 import Seo, { SITE_URL } from '../components/common/Seo';
 import { useSite } from '../context/SiteContext';
+import { consumePrerenderedData } from '../utils/prerenderedData';
 
 const SOCIAL_KEYS = ['social.facebook', 'social.instagram', 'social.tiktok', 'social.youtube'];
 
@@ -81,19 +82,26 @@ function ProductRow({ title, products, viewAllHref, loading }) {
 
 export default function Home({ initialData } = {}) {
   const { categories, settings } = useSite();
+  // On a hard page load, the server already embedded this exact data in the
+  // HTML (see scripts/prerender.mjs) — reusing it here is what lets the real
+  // browser paint the hero banner and product rows immediately instead of
+  // showing a loading skeleton and re-fetching, which is what the mobile
+  // Lighthouse report flagged (54 performance, 7.1s LCP, 0.583 CLS).
+  const seed = initialData ?? consumePrerenderedData('home');
   const [state, setState] = useState(
-    initialData
+    seed
       ? {
-          featured: initialData.featured,
-          newArrivals: initialData.newArrivals,
-          bestSellers: initialData.bestSellers,
-          onSale: initialData.onSale,
+          featured: seed.featured,
+          newArrivals: seed.newArrivals,
+          bestSellers: seed.bestSellers,
+          onSale: seed.onSale,
           loading: false,
         }
       : { featured: [], newArrivals: [], bestSellers: [], onSale: [], loading: true },
   );
-  const [banners, setBanners] = useState(initialData ? initialData.banners : []);
-  const [bannersLoaded, setBannersLoaded] = useState(!!initialData);
+  const [banners, setBanners] = useState(seed ? seed.banners : []);
+  const [bannersLoaded, setBannersLoaded] = useState(!!seed);
+  const skipInitialFetchRef = useRef(!!seed);
 
   const jsonLd = [
     {
@@ -118,6 +126,10 @@ export default function Home({ initialData } = {}) {
   ];
 
   useEffect(() => {
+    if (skipInitialFetchRef.current) {
+      skipInitialFetchRef.current = false;
+      return;
+    }
     async function load() {
       try {
         const [featured, newArrivals, bestSellers, onSale] = await Promise.all([

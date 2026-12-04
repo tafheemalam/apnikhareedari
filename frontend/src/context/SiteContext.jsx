@@ -1,6 +1,7 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import * as catalogService from '../services/catalogService';
 import * as basketService from '../services/basketService';
+import { consumeSitePrerenderedData } from '../utils/prerenderedData';
 
 export const SiteContext = createContext(null);
 
@@ -14,22 +15,33 @@ const FALLBACK_SETTINGS = {
 };
 
 export function SiteProvider({ children }) {
-  const [categories, setCategories] = useState([]);
-  const [settings, setSettings] = useState(FALLBACK_SETTINGS);
-  const [loading, setLoading] = useState(true);
+  // Every prerendered page embeds its own categories/settings snapshot (see
+  // scripts/prerender.mjs) — reusing it here means the nav and "Shop by
+  // Category" grid are correct on first paint for real users too, instead of
+  // starting empty and popping in once a client-side fetch resolves (a major
+  // source of the 0.583 layout shift Lighthouse flagged on the homepage).
+  const seed = consumeSitePrerenderedData();
+  const [categories, setCategories] = useState(seed?.categories ?? []);
+  const [settings, setSettings] = useState(seed ? { ...FALLBACK_SETTINGS, ...seed.settings } : FALLBACK_SETTINGS);
+  const [loading, setLoading] = useState(!seed);
   // The "Baskets" nav entry should only appear once a customer could actually do
   // something with it — at least one active basket to fill, and at least one
   // in-stock, basket-eligible product to put in it.
   const [hasBasketOption, setHasBasketOption] = useState(false);
+  const skipInitialCatalogFetchRef = useRef(!!seed);
 
   useEffect(() => {
-    Promise.all([catalogService.getCategories(), catalogService.getPublicSettings()])
-      .then(([cats, publicSettings]) => {
-        setCategories(cats);
-        setSettings({ ...FALLBACK_SETTINGS, ...publicSettings });
-      })
-      .catch(() => {})
-      .finally(() => setLoading(false));
+    if (skipInitialCatalogFetchRef.current) {
+      skipInitialCatalogFetchRef.current = false;
+    } else {
+      Promise.all([catalogService.getCategories(), catalogService.getPublicSettings()])
+        .then(([cats, publicSettings]) => {
+          setCategories(cats);
+          setSettings({ ...FALLBACK_SETTINGS, ...publicSettings });
+        })
+        .catch(() => {})
+        .finally(() => setLoading(false));
+    }
 
     Promise.all([
       basketService.getActiveBaskets(),

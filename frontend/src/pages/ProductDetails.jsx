@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import * as catalogService from '../services/catalogService';
 import * as wishlistService from '../services/wishlistService';
@@ -16,9 +16,14 @@ import Button from '../components/ui/Button';
 import ReviewForm from '../components/ReviewForm';
 import QuestionForm from '../components/QuestionForm';
 import Seo, { SITE_URL } from '../components/common/Seo';
+import { consumePrerenderedData } from '../utils/prerenderedData';
 
 function findColorOption(options) {
   return options.find((opt) => opt.attribute_name.toLowerCase() === 'color' || opt.attribute_name.toLowerCase() === 'colour');
+}
+
+function hasVisibleImage(data) {
+  return data.images?.length > 0 || (data.variations ?? []).some((v) => v.image_url);
 }
 
 export default function ProductDetails({ initialData } = {}) {
@@ -29,11 +34,16 @@ export default function ProductDetails({ initialData } = {}) {
   const toast = useToast();
   const navigate = useNavigate();
 
-  const [product, setProduct] = useState(initialData ?? null);
-  const [loading, setLoading] = useState(!initialData);
+  // See Home.jsx for why this re-reads the embedded prerender payload —
+  // without it this page re-fetched on mount regardless of initialData,
+  // throwing away the already-rendered content.
+  const seed = initialData ?? consumePrerenderedData('product');
+  const [product, setProduct] = useState(seed ?? null);
+  const [loading, setLoading] = useState(!seed);
   const [error, setError] = useState(false);
   const [activeImage, setActiveImage] = useState(0);
-  const [showingVideo, setShowingVideo] = useState(false);
+  const [showingVideo, setShowingVideo] = useState(() => !!seed && !hasVisibleImage(seed) && !!seed.video_url);
+  const skipInitialFetchRef = useRef(!!seed);
   const [selectedOptions, setSelectedOptions] = useState({});
   const [quantity, setQuantity] = useState(1);
   const [adding, setAdding] = useState(false);
@@ -42,6 +52,10 @@ export default function ProductDetails({ initialData } = {}) {
   const [wishlistBusy, setWishlistBusy] = useState(false);
 
   useEffect(() => {
+    if (skipInitialFetchRef.current) {
+      skipInitialFetchRef.current = false;
+      return;
+    }
     setLoading(true);
     setError(false);
     catalogService
@@ -52,8 +66,7 @@ export default function ProductDetails({ initialData } = {}) {
         // A product can be uploaded with only a video and no photos (on the
         // product itself or any variation) — show that video by default
         // instead of an empty "No image" placeholder.
-        const hasAnyImage = data.images?.length > 0 || (data.variations ?? []).some((v) => v.image_url);
-        setShowingVideo(!hasAnyImage && !!data.video_url);
+        setShowingVideo(!hasVisibleImage(data) && !!data.video_url);
         setSelectedOptions({});
         setQuantity(1);
       })

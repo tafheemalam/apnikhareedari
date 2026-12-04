@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import * as catalogService from '../services/catalogService';
 import ProductCard from '../components/ProductCard';
@@ -8,6 +8,7 @@ import ErrorState from '../components/ui/ErrorState';
 import Pagination from '../components/ui/Pagination';
 import Seo, { SITE_URL } from '../components/common/Seo';
 import { useSite } from '../context/SiteContext';
+import { consumePrerenderedData } from '../utils/prerenderedData';
 
 function findCategoryPath(cats, slug, trail = []) {
   for (const cat of cats) {
@@ -31,9 +32,14 @@ export default function ProductListing({ mode = 'shop', initialData } = {}) {
   const { categorySlug } = useParams();
   const { categories } = useSite();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [result, setResult] = useState(initialData ?? null);
-  const [loading, setLoading] = useState(!initialData);
+  // See Home.jsx for why this re-reads the embedded prerender payload —
+  // without it every listing page re-fetched on mount regardless of
+  // initialData, throwing away the already-rendered content.
+  const seed = initialData ?? consumePrerenderedData(mode === 'category' ? 'category' : mode === 'shop' ? 'shop' : undefined);
+  const [result, setResult] = useState(seed ?? null);
+  const [loading, setLoading] = useState(!seed);
   const [error, setError] = useState(false);
+  const skipInitialFetchRef = useRef(!!seed);
   const [filters, setFilters] = useState({
     min_price: searchParams.get('min_price') || '',
     max_price: searchParams.get('max_price') || '',
@@ -78,7 +84,13 @@ export default function ProductListing({ mode = 'shop', initialData } = {}) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, categorySlug, page, sort, searchParams]);
 
-  useEffect(() => fetchProducts(), [fetchProducts]);
+  useEffect(() => {
+    if (skipInitialFetchRef.current) {
+      skipInitialFetchRef.current = false;
+      return;
+    }
+    fetchProducts();
+  }, [fetchProducts]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
