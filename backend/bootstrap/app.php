@@ -31,6 +31,11 @@ return Application::configure(basePath: dirname(__DIR__))
         // Baseline rate limit for every api/* route (60 req/min per user or IP).
         // Auth and checkout routes layer stricter per-route throttles on top of this.
         $middleware->throttleApi();
+
+        // This is an API-only app with no named "login" route — without this, an
+        // unauthenticated request that doesn't send Accept: application/json crashes
+        // with "Route [login] not defined" instead of a clean 401 JSON response.
+        $middleware->redirectGuestsTo(fn () => null);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
