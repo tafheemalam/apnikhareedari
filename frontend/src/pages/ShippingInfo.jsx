@@ -23,9 +23,8 @@ export default function ShippingInfo() {
       <h1 className="text-2xl font-bold text-slate-900">Shipping Information</h1>
       <div className="mt-6 space-y-4 text-sm leading-relaxed text-slate-600">
         <p>
-          We deliver nationwide across Pakistan. Shipping is charged by the total weight of your order (the same
-          rate applies to every city), and orders above the free-shipping threshold for your area ship at no
-          extra cost.
+          We deliver nationwide across Pakistan. Shipping is charged by the total weight of your order, and the
+          same rate applies to every city.
         </p>
 
         <h2 className="pt-2 text-base font-bold text-slate-900">Shipping Charges by Weight</h2>
@@ -52,7 +51,7 @@ export default function ShippingInfo() {
           shipping cost for your order is calculated automatically at checkout.
         </p>
 
-        <h2 className="pt-2 text-base font-bold text-slate-900">Free Shipping &amp; Delivery Times</h2>
+        <h2 className="pt-2 text-base font-bold text-slate-900">Delivery Times</h2>
         {!zones && <LoadingSpinner />}
         {zones && (
           <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
@@ -60,7 +59,6 @@ export default function ShippingInfo() {
               <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-500">
                 <tr>
                   <th className="px-4 py-3">Region</th>
-                  <th className="px-4 py-3">Free Shipping Above</th>
                   <th className="px-4 py-3">Estimated Delivery</th>
                 </tr>
               </thead>
@@ -68,7 +66,6 @@ export default function ShippingInfo() {
                 {zones.map((zone) => (
                   <tr key={zone.id}>
                     <td className="px-4 py-3 font-medium text-slate-800">{zone.name}</td>
-                    <td className="px-4 py-3 text-slate-600">{formatCurrency(zone.free_shipping_threshold)}</td>
                     <td className="px-4 py-3 text-slate-600">
                       {zone.estimated_delivery_days_min}–{zone.estimated_delivery_days_max} business days
                     </td>

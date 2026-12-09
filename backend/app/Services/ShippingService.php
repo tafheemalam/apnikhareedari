@@ -8,8 +8,8 @@ use App\Models\ShippingZone;
 class ShippingService
 {
     /**
-     * Shipping cost is weight-based and the same nationwide — zones are only
-     * used here for the free-shipping threshold and the delivery time estimate.
+     * Shipping cost is weight-based and the same nationwide, with no free-shipping
+     * tier at any order value — zones are only used here for the delivery estimate.
      */
     public function calculate(string $city, float $subtotal, float $weightKg = 1.0): array
     {
@@ -24,22 +24,10 @@ class ShippingService
 
         $rate = $zone?->rates?->first();
 
-        if (! $rate) {
-            $freeThreshold = (float) Setting::get('shipping.free_shipping_threshold', 5000);
-
-            return [
-                'zone' => $zone?->name ?? 'Standard',
-                'amount' => $subtotal >= $freeThreshold ? 0.0 : $this->weightBasedRate($weightKg),
-                'estimated_days' => null,
-            ];
-        }
-
-        $isFree = $rate->free_shipping_threshold !== null && $subtotal >= (float) $rate->free_shipping_threshold;
-
         return [
-            'zone' => $zone->name,
-            'amount' => $isFree ? 0.0 : $this->weightBasedRate($weightKg),
-            'estimated_days' => $rate->estimated_delivery_days_min
+            'zone' => $zone?->name ?? 'Standard',
+            'amount' => $this->weightBasedRate($weightKg),
+            'estimated_days' => $rate?->estimated_delivery_days_min
                 ? "{$rate->estimated_delivery_days_min}-{$rate->estimated_delivery_days_max} days"
                 : null,
         ];
