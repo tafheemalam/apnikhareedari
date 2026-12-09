@@ -68,6 +68,7 @@ Route::get('blog', [BlogPostController::class, 'index']);
 Route::get('blog/{post:slug}', [BlogPostController::class, 'show']);
 Route::get('products', [ProductController::class, 'index']);
 Route::get('products/{product:slug}', [ProductController::class, 'show']);
+Route::get('products/{product:slug}/related', [ProductController::class, 'related']);
 Route::get('products/{product}/reviews', [ReviewController::class, 'index']);
 Route::get('products/{product}/questions', [QuestionController::class, 'index']);
 Route::get('settings/public', [SettingController::class, 'index']);

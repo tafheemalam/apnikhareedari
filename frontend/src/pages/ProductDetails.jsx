@@ -9,6 +9,7 @@ import { useSite } from '../context/SiteContext';
 import { formatCurrency, formatDate, extractErrorMessage } from '../utils/format';
 import { trackEvent } from '../utils/analytics';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
+import ProductCard from '../components/ProductCard';
 import ErrorState from '../components/ui/ErrorState';
 import StarRating from '../components/ui/StarRating';
 import ZoomableImage from '../components/ui/ZoomableImage';
@@ -521,8 +522,34 @@ export default function ProductDetails({ initialData } = {}) {
         </div>
       </div>
 
+      <RelatedProducts slug={product.slug} />
       <ReviewsSection product={product} isAuthenticated={isAuthenticated} />
       <QuestionsSection product={product} isAuthenticated={isAuthenticated} />
+    </div>
+  );
+}
+
+function RelatedProducts({ slug }) {
+  const [related, setRelated] = useState(null);
+
+  useEffect(() => {
+    setRelated(null);
+    catalogService
+      .getRelatedProducts(slug)
+      .then((data) => setRelated(data))
+      .catch(() => setRelated([]));
+  }, [slug]);
+
+  if (related === null || related.length === 0) return null;
+
+  return (
+    <div className="mt-12 border-t border-slate-200 pt-8">
+      <h2 className="mb-4 text-xl font-bold text-slate-900">You May Also Like</h2>
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        {related.map((p) => (
+          <ProductCard key={p.id} product={p} />
+        ))}
+      </div>
     </div>
   );
 }

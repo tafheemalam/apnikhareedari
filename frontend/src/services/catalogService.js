@@ -25,6 +25,11 @@ export async function getProduct(slug) {
   return data.data;
 }
 
+export async function getRelatedProducts(slug) {
+  const { data } = await api.get(`/products/${slug}/related`);
+  return data.data;
+}
+
 export async function getProductReviews(productId, page = 1) {
   const { data } = await api.get(`/products/${productId}/reviews`, { params: { page } });
   return data.data;

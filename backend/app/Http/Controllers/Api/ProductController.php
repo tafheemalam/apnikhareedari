@@ -75,4 +75,40 @@ class ProductController extends Controller
 
         return $this->success(new ProductResource($product));
     }
+
+    public function related(Product $product): JsonResponse
+    {
+        $limit = 8;
+
+        $base = fn () => Product::query()
+            ->active()
+            ->where('id', '!=', $product->id)
+            ->with(['category:id,name,slug', 'images'])
+            ->withCount('reviews')
+            ->withAvg('reviews', 'rating');
+
+        $related = $base()
+            ->where('category_id', $product->category_id)
+            ->orderByDesc('best_seller')
+            ->orderByDesc('featured')
+            ->latest()
+            ->take($limit)
+            ->get();
+
+        // A niche category may not have enough products of its own — top up
+        // with other best-sellers rather than showing fewer than $limit.
+        if ($related->count() < $limit) {
+            $fallback = $base()
+                ->whereNotIn('id', $related->pluck('id')->push($product->id))
+                ->orderByDesc('best_seller')
+                ->orderByDesc('featured')
+                ->latest()
+                ->take($limit - $related->count())
+                ->get();
+
+            $related = $related->concat($fallback);
+        }
+
+        return $this->success(ProductResource::collection($related));
+    }
 }
