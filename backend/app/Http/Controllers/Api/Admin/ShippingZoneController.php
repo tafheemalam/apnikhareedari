@@ -27,7 +27,7 @@ class ShippingZoneController extends Controller
             ]);
 
             $zone->rates()->create($request->safe()->only([
-                'rate', 'free_shipping_threshold', 'estimated_delivery_days_min', 'estimated_delivery_days_max',
+                'rate', 'estimated_delivery_days_min', 'estimated_delivery_days_max',
             ]));
 
             return $zone;
@@ -45,7 +45,7 @@ class ShippingZoneController extends Controller
             ]);
 
             $rateData = $request->safe()->only([
-                'rate', 'free_shipping_threshold', 'estimated_delivery_days_min', 'estimated_delivery_days_max',
+                'rate', 'estimated_delivery_days_min', 'estimated_delivery_days_max',
             ]);
 
             $rate = $zone->rates()->first();

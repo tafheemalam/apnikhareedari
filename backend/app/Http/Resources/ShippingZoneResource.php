@@ -16,7 +16,6 @@ class ShippingZoneResource extends JsonResource
             'name' => $this->name,
             'status' => (bool) $this->status,
             'rate' => $rate?->rate,
-            'free_shipping_threshold' => $rate?->free_shipping_threshold,
             'estimated_delivery_days_min' => $rate?->estimated_delivery_days_min,
             'estimated_delivery_days_max' => $rate?->estimated_delivery_days_max,
         ];

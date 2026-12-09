@@ -10,7 +10,6 @@ class ShippingRate extends Model
     protected $fillable = [
         'shipping_zone_id',
         'rate',
-        'free_shipping_threshold',
         'estimated_delivery_days_min',
         'estimated_delivery_days_max',
     ];
@@ -19,7 +18,6 @@ class ShippingRate extends Model
     {
         return [
             'rate' => 'decimal:2',
-            'free_shipping_threshold' => 'decimal:2',
         ];
     }
 

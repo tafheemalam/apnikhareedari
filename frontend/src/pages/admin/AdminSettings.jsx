@@ -29,7 +29,6 @@ const FIELD_LABELS = {
   'payment.account_title': 'Account Title',
   'payment.whatsapp_number': 'WhatsApp Number (for payment screenshots)',
   'shipping.default_rate': 'Default Shipping Rate (PKR, fallback only)',
-  'shipping.free_shipping_threshold': 'Free Shipping Threshold (PKR)',
   'shipping.weight_base_rate': 'Shipping Rate for First 1kg (PKR)',
   'shipping.weight_increment_rate': 'Shipping Rate per Additional kg (PKR)',
   'tax.enabled': 'Enable Tax',

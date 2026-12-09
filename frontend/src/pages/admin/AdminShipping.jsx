@@ -10,7 +10,7 @@ import { Input, Checkbox } from '../../components/ui/FormField';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import EmptyState from '../../components/ui/EmptyState';
 
-const EMPTY = { name: '', status: true, rate: '', free_shipping_threshold: '', estimated_delivery_days_min: '', estimated_delivery_days_max: '' };
+const EMPTY = { name: '', status: true, rate: '', estimated_delivery_days_min: '', estimated_delivery_days_max: '' };
 
 export default function AdminShipping() {
   const toast = useToast();
@@ -39,7 +39,6 @@ export default function AdminShipping() {
       name: zone.name,
       status: zone.status,
       rate: zone.rate ?? '',
-      free_shipping_threshold: zone.free_shipping_threshold ?? '',
       estimated_delivery_days_min: zone.estimated_delivery_days_min ?? '',
       estimated_delivery_days_max: zone.estimated_delivery_days_max ?? '',
     });
@@ -95,7 +94,6 @@ export default function AdminShipping() {
               <tr>
                 <th className="px-4 py-3">Zone</th>
                 <th className="px-4 py-3">Rate</th>
-                <th className="px-4 py-3">Free Shipping Over</th>
                 <th className="px-4 py-3">Delivery Time</th>
                 <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3">Actions</th>
@@ -106,7 +104,6 @@ export default function AdminShipping() {
                 <tr key={z.id}>
                   <td className="px-4 py-3 font-medium text-slate-800">{z.name}</td>
                   <td className="px-4 py-3">{formatCurrency(z.rate)}</td>
-                  <td className="px-4 py-3">{z.free_shipping_threshold ? formatCurrency(z.free_shipping_threshold) : '—'}</td>
                   <td className="px-4 py-3">{z.estimated_delivery_days_min ? `${z.estimated_delivery_days_min}-${z.estimated_delivery_days_max} days` : '—'}</td>
                   <td className="px-4 py-3"><Badge color={z.status ? 'green' : 'slate'}>{z.status ? 'Active' : 'Inactive'}</Badge></td>
                   <td className="px-4 py-3">
@@ -126,7 +123,6 @@ export default function AdminShipping() {
         <form onSubmit={handleSubmit} className="space-y-3">
           <Input label="Zone / City Name" required value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} />
           <Input label="Shipping Rate (PKR)" type="number" required value={form.rate} onChange={(e) => setForm((f) => ({ ...f, rate: e.target.value }))} />
-          <Input label="Free Shipping Threshold (PKR)" type="number" value={form.free_shipping_threshold} onChange={(e) => setForm((f) => ({ ...f, free_shipping_threshold: e.target.value }))} />
           <div className="grid grid-cols-2 gap-3">
             <Input label="Min Delivery Days" type="number" value={form.estimated_delivery_days_min} onChange={(e) => setForm((f) => ({ ...f, estimated_delivery_days_min: e.target.value }))} />
             <Input label="Max Delivery Days" type="number" value={form.estimated_delivery_days_max} onChange={(e) => setForm((f) => ({ ...f, estimated_delivery_days_max: e.target.value }))} />
