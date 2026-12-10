@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { useSite } from '../../context/SiteContext';
+import { toWhatsAppNumber } from '../../utils/whatsapp';
 
 export default function WhatsAppButton() {
   const { settings } = useSite();
   const [open, setOpen] = useState(false);
 
-  const rawNumber = settings['payment.whatsapp_number'] || '923232665835';
-  const whatsappNumber = rawNumber.replace(/^0/, '92');
+  const whatsappNumber = toWhatsAppNumber(settings['payment.whatsapp_number'] || '923232665835');
   const storeName = settings['store.name'] || 'us';
 
   const prefilledText = encodeURIComponent(`Hi ${storeName}! I have a question about your products.`);

@@ -8,6 +8,7 @@ import { useToast } from '../context/ToastContext';
 import { useSite } from '../context/SiteContext';
 import { formatCurrency, formatDate, extractErrorMessage } from '../utils/format';
 import { trackEvent } from '../utils/analytics';
+import { toWhatsAppNumber } from '../utils/whatsapp';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
 import ProductCard from '../components/ProductCard';
 import ErrorState from '../components/ui/ErrorState';
@@ -329,7 +330,7 @@ export default function ProductDetails({ initialData } = {}) {
       toast.error('Please select all options first');
       return;
     }
-    const whatsappNumber = (settings['payment.whatsapp_number'] || '923232665835').replace(/^0/, '92');
+    const whatsappNumber = toWhatsAppNumber(settings['payment.whatsapp_number'] || '923232665835');
     const variation = selectedVariation ? ` (${selectedVariation.options.map((o) => o.attribute_value).join(', ')})` : '';
     const price = formatCurrency(selectedVariation?.current_price ?? product.current_price);
     const text = encodeURIComponent(

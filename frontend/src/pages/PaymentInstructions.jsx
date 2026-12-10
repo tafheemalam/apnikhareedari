@@ -1,6 +1,7 @@
 import { useLocation, useParams, useSearchParams, Link } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
 import { formatCurrency } from '../utils/format';
+import { toWhatsAppNumber } from '../utils/whatsapp';
 import Button from '../components/ui/Button';
 import Seo from '../components/common/Seo';
 
@@ -39,7 +40,7 @@ export default function PaymentInstructions() {
 
   const accountNumber = settings[`payment.${method}_number`] || '03232665835';
   const accountTitle = settings[`payment.${method}_account_title`] || 'ApniKhareedari';
-  const whatsappNumber = (settings['payment.whatsapp_number'] || '923232665835').replace(/^0/, '92');
+  const whatsappNumber = toWhatsAppNumber(settings['payment.whatsapp_number'] || '923232665835');
   const methodLabel = METHOD_LABELS[method] ?? 'Mobile Payment';
 
   const whatsappText = encodeURIComponent(
