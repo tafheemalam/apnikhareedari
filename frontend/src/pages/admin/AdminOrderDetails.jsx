@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 import * as orderService from '../../services/admin/orderService';
 import { useToast } from '../../context/ToastContext';
 import { formatCurrency, formatDateTime, extractErrorMessage } from '../../utils/format';
@@ -14,12 +14,15 @@ const PAYMENT_STATUSES = ['pending', 'paid', 'failed', 'refunded'];
 
 export default function AdminOrderDetails() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const toast = useToast();
   const [order, setOrder] = useState(null);
   const [savingStatus, setSavingStatus] = useState(false);
   const [savingPayment, setSavingPayment] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [cancelling, setCancelling] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   function load() {
     orderService.getOrder(id).then(setOrder);
@@ -67,6 +70,18 @@ export default function AdminOrderDetails() {
     }
   }
 
+  async function handleDelete() {
+    setDeleting(true);
+    try {
+      await orderService.deleteOrder(id);
+      toast.success('Order deleted successfully');
+      navigate('/admin/orders');
+    } catch (err) {
+      toast.error(extractErrorMessage(err));
+      setDeleting(false);
+    }
+  }
+
   async function handleInvoice() {
     const blob = await orderService.downloadInvoice(id);
     const url = window.URL.createObjectURL(blob);
@@ -90,6 +105,7 @@ export default function AdminOrderDetails() {
         <div className="flex gap-2">
           <Button variant="secondary" size="sm" onClick={handleInvoice}>Download Invoice</Button>
           {order.is_cancellable && <Button variant="danger" size="sm" onClick={() => setConfirmCancel(true)}>Cancel Order</Button>}
+          {order.status === 'cancelled' && <Button variant="danger" size="sm" onClick={() => setConfirmDelete(true)}>Delete Order</Button>}
         </div>
       </div>
 
@@ -194,6 +210,15 @@ export default function AdminOrderDetails() {
         loading={cancelling}
         onConfirm={handleCancel}
         onCancel={() => setConfirmCancel(false)}
+      />
+      <ConfirmDialog
+        open={confirmDelete}
+        title="Delete this order?"
+        message="This removes it from the orders list. Useful for cleaning up test orders — use with care."
+        confirmLabel="Yes, Delete Order"
+        loading={deleting}
+        onConfirm={handleDelete}
+        onCancel={() => setConfirmDelete(false)}
       />
     </div>
   );

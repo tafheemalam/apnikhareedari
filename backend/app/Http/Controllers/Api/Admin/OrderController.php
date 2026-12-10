@@ -142,6 +142,21 @@ class OrderController extends Controller
         return $pdf->download("invoice-{$order->order_number}.pdf");
     }
 
+    public function destroy(Order $order): JsonResponse
+    {
+        // Only cancelled orders are deletable — cancelling is what restocks
+        // inventory and settles payment records, so a delete never has to
+        // worry about undoing those side effects itself. This is a soft
+        // delete (Order uses SoftDeletes), so the row is still recoverable.
+        if ($order->status !== 'cancelled') {
+            return $this->error('Only cancelled orders can be deleted', null, 422);
+        }
+
+        $order->delete();
+
+        return $this->success(null, 'Order deleted successfully');
+    }
+
     protected function notifyStatusChange(Order $order): void
     {
         // Prefer the email typed at checkout over the account's email — for a

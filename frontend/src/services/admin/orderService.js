@@ -25,6 +25,11 @@ export async function cancelOrder(id, reason) {
   return data.data;
 }
 
+export async function deleteOrder(id) {
+  const { data } = await api.delete(`/admin/orders/${id}`);
+  return data.data;
+}
+
 export async function downloadInvoice(id) {
   const response = await api.get(`/admin/orders/${id}/invoice`, { responseType: 'blob' });
   return response.data;
