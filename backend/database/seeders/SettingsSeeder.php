@@ -24,8 +24,10 @@ class SettingsSeeder extends Seeder
                 'payment.active_gateway' => 'mock',
                 'payment.jazzcash_enabled' => '0',
                 'payment.easypaisa_enabled' => '0',
-                'payment.mobile_payment_number' => null,
-                'payment.account_title' => null,
+                'payment.jazzcash_number' => null,
+                'payment.jazzcash_account_title' => null,
+                'payment.easypaisa_number' => null,
+                'payment.easypaisa_account_title' => null,
                 'payment.whatsapp_number' => null,
             ],
             'shipping' => [

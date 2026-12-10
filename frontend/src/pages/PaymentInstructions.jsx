@@ -34,8 +34,8 @@ export default function PaymentInstructions() {
   const total = order?.total ?? 0;
   const itemCount = order?.items_count ?? location.state?.itemCount ?? 1;
 
-  const accountNumber = settings['payment.mobile_payment_number'] || '03232665835';
-  const accountTitle = settings['payment.account_title'] || 'Chohan Baba Store';
+  const accountNumber = settings[`payment.${method}_number`] || '03232665835';
+  const accountTitle = settings[`payment.${method}_account_title`] || 'ApniKhareedari';
   const whatsappNumber = (settings['payment.whatsapp_number'] || '923232665835').replace(/^0/, '92');
   const methodLabel = METHOD_LABELS[method] ?? 'Mobile Payment';
 
