@@ -1,4 +1,4 @@
-import { useLocation, useParams, Link } from 'react-router-dom';
+import { useLocation, useParams, useSearchParams, Link } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
 import { formatCurrency } from '../utils/format';
 import Button from '../components/ui/Button';
@@ -27,10 +27,13 @@ const METHOD_LOGOS = {
 export default function PaymentInstructions() {
   const { orderNumber } = useParams();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
   const { settings } = useSite();
 
   const order = location.state?.order;
-  const method = order?.payment_method ?? location.state?.method ?? 'jazzcash';
+  // ?method=easypaisa lets anyone preview either account's instructions
+  // directly by URL, without placing a real order first.
+  const method = order?.payment_method ?? location.state?.method ?? searchParams.get('method') ?? 'jazzcash';
   const total = order?.total ?? 0;
   const itemCount = order?.items_count ?? location.state?.itemCount ?? 1;
 
