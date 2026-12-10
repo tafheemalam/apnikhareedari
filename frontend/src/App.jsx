@@ -57,6 +57,7 @@ const AdminProductForm = lazy(() => import('./pages/admin/AdminProductForm'));
 const AdminInventory = lazy(() => import('./pages/admin/AdminInventory'));
 const AdminOrders = lazy(() => import('./pages/admin/AdminOrders'));
 const AdminOrderDetails = lazy(() => import('./pages/admin/AdminOrderDetails'));
+const AdminCustomers = lazy(() => import('./pages/admin/AdminCustomers'));
 const AdminCoupons = lazy(() => import('./pages/admin/AdminCoupons'));
 const AdminBaskets = lazy(() => import('./pages/admin/AdminBaskets'));
 const AdminReviews = lazy(() => import('./pages/admin/AdminReviews'));
@@ -132,6 +133,7 @@ export default function App() {
                     <Route path="inventory" element={<AdminInventory />} />
                     <Route path="orders" element={<AdminOrders />} />
                     <Route path="orders/:id" element={<AdminOrderDetails />} />
+                    <Route path="customers" element={<AdminCustomers />} />
                     <Route path="coupons" element={<AdminCoupons />} />
                     <Route path="baskets" element={<AdminBaskets />} />
                     <Route path="reviews" element={<AdminReviews />} />

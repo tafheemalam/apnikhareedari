@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\Admin\BasketController as AdminBasketController;
 use App\Http\Controllers\Api\Admin\BlogPostController as AdminBlogPostController;
 use App\Http\Controllers\Api\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Api\Admin\CouponController as AdminCouponController;
+use App\Http\Controllers\Api\Admin\CustomerController;
 use App\Http\Controllers\Api\Admin\DashboardController;
 use App\Http\Controllers\Api\Admin\InventoryController;
 use App\Http\Controllers\Api\Admin\OrderController as AdminOrderController;
@@ -163,6 +164,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:sanctum'])->group(func
         Route::put('orders/{order}/payment-status', [AdminOrderController::class, 'updatePaymentStatus']);
         Route::post('orders/{order}/cancel', [AdminOrderController::class, 'cancel']);
         Route::get('orders/{order}/invoice', [AdminOrderController::class, 'invoice']);
+        Route::get('customers', [CustomerController::class, 'index']);
     });
 
     Route::middleware('permission:manage-coupons')->group(function () {
