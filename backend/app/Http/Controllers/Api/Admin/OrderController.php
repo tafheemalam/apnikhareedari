@@ -99,6 +99,19 @@ class OrderController extends Controller
         $wasPaid = $order->payment_status === 'paid';
         $order->update(['payment_status' => $request->validated('payment_status')]);
 
+        // The order's payment_status is a summary shown at the top of the admin
+        // page, but the actual Payment record (shown below it, e.g. "via cod")
+        // has its own independent status — without this it stays stuck on
+        // "pending" forever after a manual update, contradicting the order
+        // status right above it.
+        if ($payment = $order->payments()->latest()->first()) {
+            $payment->status = $order->payment_status;
+            if ($order->payment_status === 'paid' && ! $payment->paid_at) {
+                $payment->paid_at = now();
+            }
+            $payment->save();
+        }
+
         if (! $wasPaid && $order->payment_status === 'paid') {
             $notifiable = $order->shipping_email
                 ? Notification::route('mail', $order->shipping_email)
@@ -107,7 +120,7 @@ class OrderController extends Controller
             $notifiable?->notify(new PaymentConfirmedNotification($order));
         }
 
-        return $this->success(new OrderResource($order), 'Payment status updated');
+        return $this->success(new OrderResource($order->load('payments')), 'Payment status updated');
     }
 
     public function cancel(Request $request, Order $order): JsonResponse
