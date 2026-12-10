@@ -30,6 +30,11 @@ export async function deleteOrder(id) {
   return data.data;
 }
 
+export async function bulkDeleteOrders(ids) {
+  const { data } = await api.post('/admin/orders/bulk-delete', { ids });
+  return data.data;
+}
+
 export async function downloadInvoice(id) {
   const response = await api.get(`/admin/orders/${id}/invoice`, { responseType: 'blob' });
   return response.data;

@@ -157,6 +157,27 @@ class OrderController extends Controller
         return $this->success(null, 'Order deleted successfully');
     }
 
+    public function bulkDestroy(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'exists:orders,id'],
+        ]);
+
+        $orders = Order::whereIn('id', $validated['ids'])->get();
+
+        // Same rule as the single-order delete, enforced up front so a batch
+        // never partially deletes — either all of them are cancelled or none
+        // of them get touched.
+        if ($orders->contains(fn ($order) => $order->status !== 'cancelled')) {
+            return $this->error('Only cancelled orders can be deleted', null, 422);
+        }
+
+        Order::whereIn('id', $validated['ids'])->delete();
+
+        return $this->success(['deleted' => $orders->count()], 'Orders deleted successfully');
+    }
+
     protected function notifyStatusChange(Order $order): void
     {
         // Prefer the email typed at checkout over the account's email — for a

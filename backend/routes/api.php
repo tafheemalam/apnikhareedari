@@ -165,6 +165,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:sanctum'])->group(func
         Route::post('orders/{order}/cancel', [AdminOrderController::class, 'cancel']);
         Route::get('orders/{order}/invoice', [AdminOrderController::class, 'invoice']);
         Route::delete('orders/{order}', [AdminOrderController::class, 'destroy']);
+        Route::post('orders/bulk-delete', [AdminOrderController::class, 'bulkDestroy']);
         Route::get('customers', [CustomerController::class, 'index']);
     });
 
