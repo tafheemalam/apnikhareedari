@@ -343,7 +343,7 @@ export default function ProductDetails({ initialData } = {}) {
     <div className="mx-auto max-w-7xl px-4 py-8">
       <Seo
         title={product.name}
-        description={`${formatCurrency(product.current_price)} · Cash on Delivery · ${product.short_description || product.description}`}
+        description={`${product.short_description || product.description} Only ${formatCurrency(product.current_price)} with Cash on Delivery — shop online at ApniKhareedari with nationwide delivery across Pakistan.`}
         path={`/products/${product.slug}`}
         image={productImages[0]}
         type="product"
