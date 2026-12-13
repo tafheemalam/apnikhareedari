@@ -163,3 +163,64 @@ async function fetchBanners() {
   const json = await apiFetch(`${API_BASE}/banners`);
   return json.data;
 }
+
+export async function fetchBlogListingData() {
+  try {
+    return await fetchBlogPosts({ per_page: 20 });
+  } catch (err) {
+    console.warn('Failed to fetch blog listing data, skipping prerender of /blog:', err.message);
+    return null;
+  }
+}
+
+export async function fetchAllBlogSlugs() {
+  const slugs = [];
+  let page = 1;
+  try {
+    while (true) {
+      const result = await fetchBlogPosts({ per_page: 100, page });
+      slugs.push(...result.data.map((p) => p.slug));
+      if (page >= result.last_page) break;
+      page += 1;
+    }
+  } catch (err) {
+    console.warn(`Failed to fetch blog post slugs past page ${page}, prerendering only the ${slugs.length} collected so far:`, err.message);
+  }
+  return slugs;
+}
+
+export async function fetchBlogPostDetail(slug) {
+  try {
+    const json = await apiFetch(`${API_BASE}/blog/${slug}`);
+    return json.data;
+  } catch (err) {
+    console.warn(`Skipping blog post "${slug}": ${err.message}`);
+    return null;
+  }
+}
+
+export async function fetchAllBlogPostDetails(slugs, { concurrency = 3 } = {}) {
+  const results = new Array(slugs.length);
+  let cursor = 0;
+
+  async function worker() {
+    while (cursor < slugs.length) {
+      const i = cursor++;
+      results[i] = await fetchBlogPostDetail(slugs[i]);
+    }
+  }
+
+  await Promise.all(Array.from({ length: Math.min(concurrency, slugs.length) }, worker));
+  const posts = results.filter(Boolean);
+  const skipped = slugs.length - posts.length;
+  if (skipped > 0) {
+    console.warn(`${skipped} of ${slugs.length} blog posts were skipped (see warnings above) — their prerendered pages were NOT updated/created this build.`);
+  }
+  return posts;
+}
+
+async function fetchBlogPosts(params) {
+  const query = new URLSearchParams(params).toString();
+  const json = await apiFetch(`${API_BASE}/blog?${query}`);
+  return json.data;
+}

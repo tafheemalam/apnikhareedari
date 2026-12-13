@@ -10,6 +10,9 @@ import {
   fetchCategoryListingData,
   fetchAllProductSlugs,
   fetchAllProductDetails,
+  fetchBlogListingData,
+  fetchAllBlogSlugs,
+  fetchAllBlogPostDetails,
 } from './fetch-build-data.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -22,7 +25,7 @@ const ssrEntry = path.join(__dirname, '..', 'dist-ssr', 'entry-ssr.js');
 const headTagPattern = /<title>.*?<\/title>|<meta[^>]*\/>|<link rel="canonical"[^>]*\/>/gs;
 
 async function main() {
-  const { STATIC_PAGES, renderStaticPage, renderPage, Home, ProductListing, ProductDetails } = await import(
+  const { STATIC_PAGES, renderStaticPage, renderPage, Home, ProductListing, ProductDetails, Blog, BlogPost } = await import(
     pathToFileURL(ssrEntry).href
   );
 
@@ -134,6 +137,35 @@ async function main() {
       settings,
     });
     await writePage(`/products/${product.slug}`, rawHtml, { route: 'product', data: product });
+  }
+
+  // Blog listing (unfiltered first page).
+  const blogData = await fetchBlogListingData();
+  if (blogData) {
+    const rawHtml = renderPage({
+      routePattern: '/blog',
+      routeLocation: '/blog',
+      Component: Blog,
+      componentProps: { initialData: blogData },
+      categories,
+      settings,
+    });
+    await writePage('/blog', rawHtml, { route: 'blog', data: blogData });
+  }
+
+  // Every published blog post.
+  const blogSlugs = await fetchAllBlogSlugs();
+  const blogPosts = await fetchAllBlogPostDetails(blogSlugs, { concurrency: 3 });
+  for (const post of blogPosts) {
+    const rawHtml = renderPage({
+      routePattern: '/blog/:slug',
+      routeLocation: `/blog/${post.slug}`,
+      Component: BlogPost,
+      componentProps: { initialData: post },
+      categories,
+      settings,
+    });
+    await writePage(`/blog/${post.slug}`, rawHtml, { route: 'blogPost', data: post });
   }
 }
 

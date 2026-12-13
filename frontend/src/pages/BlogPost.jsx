@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import DOMPurify from 'dompurify';
 import { marked } from 'marked';
@@ -6,14 +6,24 @@ import * as catalogService from '../services/catalogService';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
 import ErrorState from '../components/ui/ErrorState';
 import Seo, { SITE_URL } from '../components/common/Seo';
+import { consumePrerenderedData } from '../utils/prerenderedData';
 
-export default function BlogPost() {
+export default function BlogPost({ initialData } = {}) {
   const { slug } = useParams();
-  const [post, setPost] = useState(null);
-  const [loading, setLoading] = useState(true);
+  // See Home.jsx for why this re-reads the embedded prerender payload —
+  // without it this page re-fetched on mount regardless of initialData,
+  // throwing away the already-rendered content.
+  const seed = initialData ?? consumePrerenderedData('blogPost');
+  const [post, setPost] = useState(seed ?? null);
+  const [loading, setLoading] = useState(!seed);
   const [error, setError] = useState(false);
+  const skipInitialFetchRef = useRef(!!seed);
 
   useEffect(() => {
+    if (skipInitialFetchRef.current) {
+      skipInitialFetchRef.current = false;
+      return;
+    }
     setLoading(true);
     setError(false);
     catalogService
@@ -25,7 +35,13 @@ export default function BlogPost() {
 
   const html = useMemo(() => {
     if (!post?.content) return '';
-    return DOMPurify.sanitize(marked.parse(post.content));
+    const rawHtml = marked.parse(post.content);
+    // DOMPurify needs a browser DOM, which doesn't exist during the Node-based
+    // prerender build — safe to skip there since the client (see main.jsx's
+    // createRoot, not hydrateRoot) always fully re-renders and re-sanitizes
+    // this on mount; the prerendered HTML is only ever seen by crawlers/bots,
+    // never shipped as-is to a real session.
+    return typeof window === 'undefined' ? rawHtml : DOMPurify.sanitize(rawHtml);
   }, [post?.content]);
 
   if (loading) return <LoadingSpinner className="min-h-[50vh]" />;

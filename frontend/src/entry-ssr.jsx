@@ -11,8 +11,10 @@ import Terms from './pages/Terms';
 import Home from './pages/Home';
 import ProductListing from './pages/ProductListing';
 import ProductDetails from './pages/ProductDetails';
+import Blog from './pages/Blog';
+import BlogPost from './pages/BlogPost';
 
-export { Home, ProductListing, ProductDetails };
+export { Home, ProductListing, ProductDetails, Blog, BlogPost };
 
 // Pages that are pure, synchronous content (no data fetched after mount) can be
 // fully prerendered to static HTML. Pages that load data via useEffect (e.g.

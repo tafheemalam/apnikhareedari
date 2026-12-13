@@ -1,18 +1,28 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import * as catalogService from '../services/catalogService';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
 import EmptyState from '../components/ui/EmptyState';
 import Pagination from '../components/ui/Pagination';
 import Seo from '../components/common/Seo';
+import { consumePrerenderedData } from '../utils/prerenderedData';
 
-export default function Blog() {
+export default function Blog({ initialData } = {}) {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [result, setResult] = useState(null);
-  const [loading, setLoading] = useState(true);
+  // See Home.jsx for why this re-reads the embedded prerender payload —
+  // without it this page re-fetched on mount regardless of initialData,
+  // throwing away the already-rendered content.
+  const seed = initialData ?? consumePrerenderedData('blog');
+  const [result, setResult] = useState(seed ?? null);
+  const [loading, setLoading] = useState(!seed);
+  const skipInitialFetchRef = useRef(!!seed);
   const page = Number(searchParams.get('page') || 1);
 
   useEffect(() => {
+    if (skipInitialFetchRef.current) {
+      skipInitialFetchRef.current = false;
+      return;
+    }
     setLoading(true);
     catalogService.getBlogPosts({ page }).then(setResult).finally(() => setLoading(false));
   }, [page]);
