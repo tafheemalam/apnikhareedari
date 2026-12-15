@@ -20,6 +20,7 @@ class Product extends Model
         'slug',
         'sku',
         'barcode',
+        'seller_name',
         'short_description',
         'description',
         'video',

@@ -449,6 +449,8 @@ export default function ProductDetails({ initialData } = {}) {
 
           {product.short_description && <p className="mt-4 text-sm text-slate-600">{product.short_description}</p>}
 
+          {product.seller_name && <p className="mt-2 text-xs text-slate-500">Sold by: {product.seller_name}</p>}
+
           {Object.entries(attributeGroups).map(([attributeName, values]) => (
             <div key={attributeName} className="mt-5">
               <p className="mb-2 text-sm font-semibold text-slate-700">{attributeName}</p>

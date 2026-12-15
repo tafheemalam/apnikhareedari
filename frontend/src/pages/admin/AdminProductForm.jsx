@@ -14,6 +14,7 @@ const EMPTY = {
   name: '',
   sku: '',
   barcode: '',
+  seller_name: '',
   short_description: '',
   description: '',
   price: '',
@@ -117,6 +118,7 @@ export default function AdminProductForm() {
         name: data.name,
         sku: data.sku,
         barcode: data.barcode || '',
+        seller_name: data.seller_name || '',
         short_description: data.short_description || '',
         description: data.description || '',
         price: data.price,
@@ -247,6 +249,12 @@ export default function AdminProductForm() {
               </Button>
             </div>
             <Input label="Barcode" value={form.barcode} onChange={(e) => setForm((f) => ({ ...f, barcode: e.target.value }))} />
+            <Input
+              label="Seller Name"
+              placeholder="e.g. the supplier/vendor you received this product from"
+              value={form.seller_name}
+              onChange={(e) => setForm((f) => ({ ...f, seller_name: e.target.value }))}
+            />
             <Input label="Short Description" className="sm:col-span-2" value={form.short_description} onChange={(e) => setForm((f) => ({ ...f, short_description: e.target.value }))} />
             <Textarea label="Full Description" className="sm:col-span-2" value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} />
           </div>

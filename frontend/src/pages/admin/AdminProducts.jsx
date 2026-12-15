@@ -144,6 +144,7 @@ export default function AdminProducts() {
                 </th>
                 <th className="px-4 py-3">Product</th>
                 <th className="px-4 py-3">SKU</th>
+                <th className="px-4 py-3">Seller</th>
                 <th className="px-4 py-3">Category</th>
                 <th className="px-4 py-3">Price</th>
                 <th className="px-4 py-3">In Basket</th>
@@ -172,6 +173,7 @@ export default function AdminProducts() {
                     </div>
                   </td>
                   <td className="px-4 py-3 text-slate-500">{p.sku}</td>
+                  <td className="px-4 py-3 text-slate-500">{p.seller_name || '—'}</td>
                   <td className="px-4 py-3 text-slate-500">{p.category?.name}</td>
                   <td className="px-4 py-3 text-slate-700">{formatCurrency(p.sale_price ?? p.price)}</td>
                   <td className="px-4 py-3">
