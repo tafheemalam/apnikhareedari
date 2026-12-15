@@ -47,6 +47,7 @@ class ProductController extends Controller
         $product = DB::transaction(function () use ($request) {
             $data = $request->safe()->except(['images', 'primary_image_index', 'stock_quantity', 'low_stock_threshold', 'video', 'remove_video']);
             $data['slug'] = $data['slug'] ?? Str::slug($request->string('name'));
+            $data['entry_date'] = $data['entry_date'] ?? now()->toDateString();
             $data = array_merge($data, $this->booleanFlags($request));
 
             $product = Product::create($data);
@@ -87,6 +88,10 @@ class ProductController extends Controller
 
             if (! empty($data['name']) && empty($data['slug'])) {
                 $data['slug'] = Str::slug($data['name']);
+            }
+
+            if (empty($data['entry_date'])) {
+                unset($data['entry_date']);
             }
 
             $data = array_merge($data, $this->booleanFlags($request));

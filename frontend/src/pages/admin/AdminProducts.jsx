@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import * as productService from '../../services/admin/productService';
 import * as categoryService from '../../services/admin/categoryService';
 import { useToast } from '../../context/ToastContext';
-import { extractErrorMessage, formatCurrency } from '../../utils/format';
+import { extractErrorMessage, formatCurrency, formatDate } from '../../utils/format';
 import Button from '../../components/ui/Button';
 import Badge from '../../components/ui/Badge';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
@@ -145,6 +145,7 @@ export default function AdminProducts() {
                 <th className="px-4 py-3">Product</th>
                 <th className="px-4 py-3">SKU</th>
                 <th className="px-4 py-3">Seller</th>
+                <th className="px-4 py-3">Entry Date</th>
                 <th className="px-4 py-3">Category</th>
                 <th className="px-4 py-3">Price</th>
                 <th className="px-4 py-3">In Basket</th>
@@ -174,6 +175,7 @@ export default function AdminProducts() {
                   </td>
                   <td className="px-4 py-3 text-slate-500">{p.sku}</td>
                   <td className="px-4 py-3 text-slate-500">{p.seller_name || '—'}</td>
+                  <td className="px-4 py-3 text-slate-500">{formatDate(p.entry_date) || '—'}</td>
                   <td className="px-4 py-3 text-slate-500">{p.category?.name}</td>
                   <td className="px-4 py-3 text-slate-700">{formatCurrency(p.sale_price ?? p.price)}</td>
                   <td className="px-4 py-3">

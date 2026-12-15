@@ -21,6 +21,7 @@ class Product extends Model
         'sku',
         'barcode',
         'seller_name',
+        'entry_date',
         'short_description',
         'description',
         'video',
@@ -41,6 +42,7 @@ class Product extends Model
     {
         return [
             'specifications' => 'array',
+            'entry_date' => 'date:Y-m-d',
             'price' => 'decimal:2',
             'sale_price' => 'decimal:2',
             'cost_price' => 'decimal:2',

@@ -9,12 +9,15 @@ import Button from '../../components/ui/Button';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import ProductVariationManager from './ProductVariationManager';
 
-const EMPTY = {
+const todayLocal = () => new Date().toLocaleDateString('en-CA');
+
+const emptyForm = () => ({
   category_id: '',
   name: '',
   sku: '',
   barcode: '',
   seller_name: '',
+  entry_date: todayLocal(),
   short_description: '',
   description: '',
   price: '',
@@ -29,7 +32,7 @@ const EMPTY = {
   show_in_basket: false,
   stock_quantity: 10,
   low_stock_threshold: 5,
-};
+});
 
 export default function AdminProductForm() {
   const { id } = useParams();
@@ -37,7 +40,7 @@ export default function AdminProductForm() {
   const toast = useToast();
 
   const [categories, setCategories] = useState([]);
-  const [form, setForm] = useState(EMPTY);
+  const [form, setForm] = useState(emptyForm);
   const [product, setProduct] = useState(null);
   const [newImages, setNewImages] = useState([]);
   const [newImagePreviews, setNewImagePreviews] = useState([]);
@@ -119,6 +122,7 @@ export default function AdminProductForm() {
         sku: data.sku,
         barcode: data.barcode || '',
         seller_name: data.seller_name || '',
+        entry_date: data.entry_date || todayLocal(),
         short_description: data.short_description || '',
         description: data.description || '',
         price: data.price,
@@ -171,7 +175,7 @@ export default function AdminProductForm() {
   }
 
   function handleAddAnother() {
-    setForm(EMPTY);
+    setForm(emptyForm());
     setNewImages([]);
     setNewImagePreviews([]);
     setNewVideo(null);
@@ -254,6 +258,12 @@ export default function AdminProductForm() {
               placeholder="e.g. the supplier/vendor you received this product from"
               value={form.seller_name}
               onChange={(e) => setForm((f) => ({ ...f, seller_name: e.target.value }))}
+            />
+            <Input
+              label="Product Entry Date"
+              type="date"
+              value={form.entry_date}
+              onChange={(e) => setForm((f) => ({ ...f, entry_date: e.target.value }))}
             />
             <Input label="Short Description" className="sm:col-span-2" value={form.short_description} onChange={(e) => setForm((f) => ({ ...f, short_description: e.target.value }))} />
             <Textarea label="Full Description" className="sm:col-span-2" value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} />

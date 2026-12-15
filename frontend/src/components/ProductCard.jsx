@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { formatCurrency } from '../utils/format';
+import { formatCurrency, formatDate } from '../utils/format';
 import StarRating from './ui/StarRating';
 
 export default function ProductCard({ product }) {
@@ -46,6 +46,7 @@ export default function ProductCard({ product }) {
       <div className="flex flex-1 flex-col gap-1 p-3">
         <p className="line-clamp-2 text-sm font-medium text-slate-800">{product.name}</p>
         {product.reviews_count > 0 && <StarRating value={product.average_rating} count={product.reviews_count} size="text-xs" />}
+        {product.entry_date && <p className="text-[11px] text-slate-500">Added {formatDate(product.entry_date)}</p>}
         <div className="mt-auto flex items-baseline gap-2 pt-1">
           <span className="text-base font-bold text-slate-900">{formatCurrency(product.current_price ?? product.price)}</span>
           {product.is_on_sale && (

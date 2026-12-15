@@ -48,6 +48,7 @@ class ProductRequest extends FormRequest
             'sku' => ['required', 'string', 'max:100', Rule::unique('products', 'sku')->ignore($productId)],
             'barcode' => ['nullable', 'string', 'max:100', Rule::unique('products', 'barcode')->ignore($productId)],
             'seller_name' => ['nullable', 'string', 'max:255'],
+            'entry_date' => ['nullable', 'date'],
             'short_description' => ['nullable', 'string', 'max:500'],
             'description' => ['nullable', 'string'],
             'specifications' => ['nullable', 'array'],

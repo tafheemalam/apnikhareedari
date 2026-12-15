@@ -17,6 +17,7 @@ class ProductResource extends JsonResource
             'sku' => $this->sku,
             'barcode' => $this->barcode,
             'seller_name' => $this->seller_name,
+            'entry_date' => $this->entry_date?->toDateString(),
             'short_description' => $this->short_description,
             'description' => $this->description,
             'video_url' => $this->video ? asset('storage/'.$this->video) : null,
