@@ -72,14 +72,16 @@ export default function AdminProductForm() {
     });
   }, [isEdit]);
 
-  // Price = Cost Price + markup %. Only runs while the box is ticked, so existing
-  // products keep their stored prices until the admin deliberately turns it on.
+  // The form's "Price" box is the discounted amount the customer pays, which the
+  // backend stores as `sale_price` (and the form's "Sale Price" box is the original
+  // before-discount price, stored as `price`). Only runs while the box is ticked, so
+  // existing products keep their stored prices until the admin deliberately turns it on.
   useEffect(() => {
     const cost = parseFloat(form.cost_price);
     const percent = parseFloat(markupPercent);
     if (!markupEnabled || Number.isNaN(cost) || Number.isNaN(percent)) return;
-    const price = String(Math.round(cost * (1 + percent / 100) * 100) / 100);
-    setForm((f) => (f.price === price ? f : { ...f, price }));
+    const customerPrice = String(Math.round(cost * (1 + percent / 100) * 100) / 100);
+    setForm((f) => (f.sale_price === customerPrice ? f : { ...f, sale_price: customerPrice }));
   }, [markupEnabled, markupPercent, form.cost_price]);
 
   // Revoke the object URLs whenever the selection changes or the page unmounts,
@@ -303,16 +305,22 @@ export default function AdminProductForm() {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <Input label="Cost Price" type="number" step="0.01" value={form.cost_price} onChange={(e) => setForm((f) => ({ ...f, cost_price: e.target.value }))} />
             <Input
-              label={markupEnabled ? 'Price (calculated from Cost Price)' : 'Price'}
+              label={markupEnabled ? 'Price (calculated from Cost Price)' : 'Price (discounted, customer pays)'}
+              type="number"
+              step="0.01"
+              readOnly={markupEnabled}
+              className={markupEnabled ? '[&_input]:bg-slate-100' : ''}
+              value={form.sale_price}
+              onChange={(e) => setForm((f) => ({ ...f, sale_price: e.target.value }))}
+            />
+            <Input
+              label="Sale Price (original, before discount)"
               type="number"
               step="0.01"
               required
-              readOnly={markupEnabled}
-              className={markupEnabled ? '[&_input]:bg-slate-100' : ''}
               value={form.price}
               onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))}
             />
-            <Input label="Sale Price" type="number" step="0.01" value={form.sale_price} onChange={(e) => setForm((f) => ({ ...f, sale_price: e.target.value }))} />
             <Input label="Weight (kg, for shipping)" type="number" step="0.01" min="0" value={form.weight} onChange={(e) => setForm((f) => ({ ...f, weight: e.target.value }))} />
             <div className="flex flex-wrap items-end gap-4 sm:col-span-3">
               <Checkbox
