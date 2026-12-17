@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import * as catalogService from '../services/catalogService';
 import ProductCard from '../components/ProductCard';
@@ -101,7 +101,6 @@ export default function Home({ initialData } = {}) {
   );
   const [banners, setBanners] = useState(seed ? seed.banners : []);
   const [bannersLoaded, setBannersLoaded] = useState(!!seed);
-  const skipInitialFetchRef = useRef(!!seed);
 
   const jsonLd = [
     {
@@ -126,10 +125,8 @@ export default function Home({ initialData } = {}) {
   ];
 
   useEffect(() => {
-    if (skipInitialFetchRef.current) {
-      skipInitialFetchRef.current = false;
-      return;
-    }
+    // Runs even when seeded: the prerendered rows are a deploy-time snapshot, so
+    // this quietly swaps in live products/prices once they arrive.
     async function load() {
       try {
         const [featured, newArrivals, bestSellers, onSale] = await Promise.all([

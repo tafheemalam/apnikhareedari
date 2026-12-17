@@ -17,20 +17,21 @@ export default function BlogPost({ initialData } = {}) {
   const [post, setPost] = useState(seed ?? null);
   const [loading, setLoading] = useState(!seed);
   const [error, setError] = useState(false);
-  const skipInitialFetchRef = useRef(!!seed);
+  const hasSeedRef = useRef(!!seed);
 
   useEffect(() => {
-    if (skipInitialFetchRef.current) {
-      skipInitialFetchRef.current = false;
-      return;
+    // Seeded from the deploy-time snapshot: refresh quietly so edits appear.
+    const silent = hasSeedRef.current;
+    hasSeedRef.current = false;
+    if (!silent) {
+      setLoading(true);
+      setError(false);
     }
-    setLoading(true);
-    setError(false);
     catalogService
       .getBlogPost(slug)
       .then(setPost)
-      .catch(() => setError(true))
-      .finally(() => setLoading(false));
+      .catch(() => !silent && setError(true))
+      .finally(() => !silent && setLoading(false));
   }, [slug]);
 
   const html = useMemo(() => {

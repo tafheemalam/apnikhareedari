@@ -45,7 +45,7 @@ export default function ProductDetails({ initialData } = {}) {
   const [error, setError] = useState(false);
   const [activeImage, setActiveImage] = useState(0);
   const [showingVideo, setShowingVideo] = useState(() => !!seed && !hasVisibleImage(seed) && !!seed.video_url);
-  const skipInitialFetchRef = useRef(!!seed);
+  const hasSeedRef = useRef(!!seed);
   const [selectedOptions, setSelectedOptions] = useState({});
   const [quantity, setQuantity] = useState(1);
   const [adding, setAdding] = useState(false);
@@ -54,16 +54,19 @@ export default function ProductDetails({ initialData } = {}) {
   const [wishlistBusy, setWishlistBusy] = useState(false);
 
   useEffect(() => {
-    if (skipInitialFetchRef.current) {
-      skipInitialFetchRef.current = false;
-      return;
+    // When seeded from the prerender snapshot, refresh price/stock in the
+    // background without resetting what the visitor is already looking at.
+    const silent = hasSeedRef.current;
+    hasSeedRef.current = false;
+    if (!silent) {
+      setLoading(true);
+      setError(false);
     }
-    setLoading(true);
-    setError(false);
     catalogService
       .getProduct(slug)
       .then((data) => {
         setProduct(data);
+        if (silent) return;
         setActiveImage(0);
         // A product can be uploaded with only a video and no photos (on the
         // product itself or any variation) — show that video by default
@@ -72,8 +75,12 @@ export default function ProductDetails({ initialData } = {}) {
         setSelectedOptions({});
         setQuantity(1);
       })
-      .catch(() => setError(true))
-      .finally(() => setLoading(false));
+      .catch(() => {
+        if (!silent) setError(true);
+      })
+      .finally(() => {
+        if (!silent) setLoading(false);
+      });
   }, [slug]);
 
   useEffect(() => {

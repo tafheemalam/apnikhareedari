@@ -39,7 +39,7 @@ export default function ProductListing({ mode = 'shop', initialData } = {}) {
   const [result, setResult] = useState(seed ?? null);
   const [loading, setLoading] = useState(!seed);
   const [error, setError] = useState(false);
-  const skipInitialFetchRef = useRef(!!seed);
+  const hasSeedRef = useRef(!!seed);
   const [filters, setFilters] = useState({
     min_price: searchParams.get('min_price') || '',
     max_price: searchParams.get('max_price') || '',
@@ -52,10 +52,14 @@ export default function ProductListing({ mode = 'shop', initialData } = {}) {
   const page = Number(searchParams.get('page') || 1);
   const sort = searchParams.get('sort') || '';
 
-  const fetchProducts = useCallback(() => {
+  // `silent` refreshes the prerendered snapshot in the background: the page was
+  // built at deploy time, so without this new/edited products stay hidden or stale.
+  const fetchProducts = useCallback((silent = false) => {
     let cancelled = false;
-    setLoading(true);
-    setError(false);
+    if (!silent) {
+      setLoading(true);
+      setError(false);
+    }
 
     const params = {
       page,
@@ -75,8 +79,8 @@ export default function ProductListing({ mode = 'shop', initialData } = {}) {
     catalogService
       .getProducts(params)
       .then((data) => !cancelled && setResult(data))
-      .catch(() => !cancelled && setError(true))
-      .finally(() => !cancelled && setLoading(false));
+      .catch(() => !cancelled && !silent && setError(true))
+      .finally(() => !cancelled && !silent && setLoading(false));
 
     return () => {
       cancelled = true;
@@ -85,11 +89,9 @@ export default function ProductListing({ mode = 'shop', initialData } = {}) {
   }, [mode, categorySlug, page, sort, searchParams]);
 
   useEffect(() => {
-    if (skipInitialFetchRef.current) {
-      skipInitialFetchRef.current = false;
-      return;
-    }
-    fetchProducts();
+    const silent = hasSeedRef.current;
+    hasSeedRef.current = false;
+    return fetchProducts(silent);
   }, [fetchProducts]);
 
   useEffect(() => {

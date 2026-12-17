@@ -15,16 +15,19 @@ export default function Blog({ initialData } = {}) {
   const seed = initialData ?? consumePrerenderedData('blog');
   const [result, setResult] = useState(seed ?? null);
   const [loading, setLoading] = useState(!seed);
-  const skipInitialFetchRef = useRef(!!seed);
+  const hasSeedRef = useRef(!!seed);
   const page = Number(searchParams.get('page') || 1);
 
   useEffect(() => {
-    if (skipInitialFetchRef.current) {
-      skipInitialFetchRef.current = false;
-      return;
-    }
-    setLoading(true);
-    catalogService.getBlogPosts({ page }).then(setResult).finally(() => setLoading(false));
+    // Seeded from the deploy-time snapshot: refresh quietly so new posts appear.
+    const silent = hasSeedRef.current;
+    hasSeedRef.current = false;
+    if (!silent) setLoading(true);
+    catalogService
+      .getBlogPosts({ page })
+      .then(setResult)
+      .catch(() => {})
+      .finally(() => !silent && setLoading(false));
   }, [page]);
 
   const posts = result?.data ?? [];
