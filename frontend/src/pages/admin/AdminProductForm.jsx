@@ -316,12 +316,12 @@ export default function AdminProductForm() {
             <Input label="Weight (kg, for shipping)" type="number" step="0.01" min="0" value={form.weight} onChange={(e) => setForm((f) => ({ ...f, weight: e.target.value }))} />
             <div className="flex flex-wrap items-end gap-4 sm:col-span-3">
               <Checkbox
-                label="Add markup % to Cost Price"
+                label="Add value % to Cost Price"
                 checked={markupEnabled}
                 onChange={(e) => setMarkupEnabled(e.target.checked)}
               />
               <Input
-                label="Markup %"
+                label="Value %"
                 type="number"
                 step="0.01"
                 min="0"
