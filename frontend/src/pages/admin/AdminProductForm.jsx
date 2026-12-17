@@ -80,7 +80,7 @@ export default function AdminProductForm() {
     const cost = parseFloat(form.cost_price);
     const percent = parseFloat(markupPercent);
     if (!markupEnabled || Number.isNaN(cost) || Number.isNaN(percent)) return;
-    const customerPrice = String(Math.round(cost * (1 + percent / 100) * 100) / 100);
+    const customerPrice = String(Math.round((cost * (1 + percent / 100)) / 10) * 10);
     setForm((f) => (f.sale_price === customerPrice ? f : { ...f, sale_price: customerPrice }));
   }, [markupEnabled, markupPercent, form.cost_price]);
 
