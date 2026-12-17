@@ -39,6 +39,10 @@ class SettingsSeeder extends Seeder
                 'tax.enabled' => '0',
                 'tax.percentage' => '0',
             ],
+            'pricing' => [
+                'pricing.markup_enabled' => '0',
+                'pricing.markup_percentage' => '',
+            ],
             'email' => [
                 'mail.from_address' => 'noreply@apnikhareedari.pk',
                 'mail.from_name' => 'ApniKhareedari',

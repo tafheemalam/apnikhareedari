@@ -11,6 +11,7 @@ const TABS = [
   { key: 'payment', label: 'Payment' },
   { key: 'shipping', label: 'Shipping' },
   { key: 'tax', label: 'Tax' },
+  { key: 'pricing', label: 'Pricing' },
   { key: 'email', label: 'Email' },
   { key: 'social', label: 'Social Media' },
 ];
@@ -35,6 +36,8 @@ const FIELD_LABELS = {
   'shipping.weight_increment_rate': 'Shipping Rate per Additional kg (PKR)',
   'tax.enabled': 'Enable Tax',
   'tax.percentage': 'Tax Percentage (%)',
+  'pricing.markup_enabled': 'Add a markup % to Cost Price by default on new products',
+  'pricing.markup_percentage': 'Default Markup Percentage (%)',
   'mail.from_address': 'From Email Address',
   'mail.from_name': 'From Name',
   'social.facebook': 'Facebook URL',
@@ -43,7 +46,7 @@ const FIELD_LABELS = {
   'social.youtube': 'YouTube URL',
 };
 
-const BOOLEAN_FIELDS = ['payment.cod_enabled', 'payment.online_enabled', 'payment.jazzcash_enabled', 'payment.easypaisa_enabled', 'tax.enabled'];
+const BOOLEAN_FIELDS = ['payment.cod_enabled', 'payment.online_enabled', 'payment.jazzcash_enabled', 'payment.easypaisa_enabled', 'tax.enabled', 'pricing.markup_enabled'];
 const BACKEND_ORIGIN = import.meta.env.VITE_API_URL.replace(/\/api\/?$/, '');
 
 export default function AdminSettings() {
@@ -132,13 +135,22 @@ export default function AdminSettings() {
               key={key}
               label={FIELD_LABELS[key] || key}
               checked={value === '1' || value === true}
-              onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.checked ? '1' : '0' }))}
+              onChange={(e) =>
+                setForm((f) => ({
+                  ...f,
+                  [key]: e.target.checked ? '1' : '0',
+                  ...(key === 'pricing.markup_enabled' && !e.target.checked ? { 'pricing.markup_percentage': '' } : {}),
+                }))
+              }
             />
           ) : (
             <Input
               key={key}
               label={FIELD_LABELS[key] || key}
               value={value ?? ''}
+              {...(key === 'pricing.markup_percentage'
+                ? { type: 'number', min: '0', step: '0.01', disabled: form['pricing.markup_enabled'] !== '1' }
+                : {})}
               onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
             />
           )

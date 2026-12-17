@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import * as productService from '../../services/admin/productService';
 import * as categoryService from '../../services/admin/categoryService';
+import * as settingService from '../../services/admin/settingService';
 import { useToast } from '../../context/ToastContext';
 import { extractErrorMessage } from '../../utils/format';
 import { Input, Select, Textarea, Checkbox } from '../../components/ui/FormField';
@@ -55,6 +56,31 @@ export default function AdminProductForm() {
   const [lastCreated, setLastCreated] = useState(null);
   const imageInputRef = useRef(null);
   const videoInputRef = useRef(null);
+  const [markupEnabled, setMarkupEnabled] = useState(false);
+  const [markupPercent, setMarkupPercent] = useState('');
+  const markupDefaults = useRef({ enabled: false, percent: '' });
+
+  useEffect(() => {
+    if (isEdit) return;
+    settingService.getSettings().then((data) => {
+      const pricing = data.pricing || {};
+      const percent = pricing['pricing.markup_percentage'] ?? '';
+      const enabled = pricing['pricing.markup_enabled'] === '1' && percent !== '';
+      markupDefaults.current = { enabled, percent: enabled ? String(percent) : '' };
+      setMarkupEnabled(enabled);
+      setMarkupPercent(enabled ? String(percent) : '');
+    });
+  }, [isEdit]);
+
+  // Price = Cost Price + markup %. Only runs while the box is ticked, so existing
+  // products keep their stored prices until the admin deliberately turns it on.
+  useEffect(() => {
+    const cost = parseFloat(form.cost_price);
+    const percent = parseFloat(markupPercent);
+    if (!markupEnabled || Number.isNaN(cost) || Number.isNaN(percent)) return;
+    const price = String(Math.round(cost * (1 + percent / 100) * 100) / 100);
+    setForm((f) => (f.price === price ? f : { ...f, price }));
+  }, [markupEnabled, markupPercent, form.cost_price]);
 
   // Revoke the object URLs whenever the selection changes or the page unmounts,
   // otherwise each preview leaks memory for the life of the tab.
@@ -176,6 +202,8 @@ export default function AdminProductForm() {
 
   function handleAddAnother() {
     setForm(emptyForm());
+    setMarkupEnabled(markupDefaults.current.enabled);
+    setMarkupPercent(markupDefaults.current.percent);
     setNewImages([]);
     setNewImagePreviews([]);
     setNewVideo(null);
@@ -273,10 +301,36 @@ export default function AdminProductForm() {
         <div className="rounded-xl border border-slate-200 bg-white p-5">
           <h2 className="mb-4 text-sm font-bold text-slate-900">Pricing</h2>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <Input label="Price" type="number" step="0.01" required value={form.price} onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))} />
-            <Input label="Sale Price" type="number" step="0.01" value={form.sale_price} onChange={(e) => setForm((f) => ({ ...f, sale_price: e.target.value }))} />
             <Input label="Cost Price" type="number" step="0.01" value={form.cost_price} onChange={(e) => setForm((f) => ({ ...f, cost_price: e.target.value }))} />
+            <Input
+              label={markupEnabled ? 'Price (calculated from Cost Price)' : 'Price'}
+              type="number"
+              step="0.01"
+              required
+              readOnly={markupEnabled}
+              className={markupEnabled ? '[&_input]:bg-slate-100' : ''}
+              value={form.price}
+              onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))}
+            />
+            <Input label="Sale Price" type="number" step="0.01" value={form.sale_price} onChange={(e) => setForm((f) => ({ ...f, sale_price: e.target.value }))} />
             <Input label="Weight (kg, for shipping)" type="number" step="0.01" min="0" value={form.weight} onChange={(e) => setForm((f) => ({ ...f, weight: e.target.value }))} />
+            <div className="flex flex-wrap items-end gap-4 sm:col-span-3">
+              <Checkbox
+                label="Add markup % to Cost Price"
+                checked={markupEnabled}
+                onChange={(e) => setMarkupEnabled(e.target.checked)}
+              />
+              <Input
+                label="Markup %"
+                type="number"
+                step="0.01"
+                min="0"
+                className="w-32"
+                disabled={!markupEnabled}
+                value={markupPercent}
+                onChange={(e) => setMarkupPercent(e.target.value)}
+              />
+            </div>
           </div>
         </div>
 

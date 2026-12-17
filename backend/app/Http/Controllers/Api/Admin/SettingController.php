@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Validator;
 
 class SettingController extends Controller
 {
-    public const GROUPS = ['store', 'payment', 'shipping', 'tax', 'email', 'social'];
+    public const GROUPS = ['store', 'payment', 'shipping', 'tax', 'pricing', 'email', 'social'];
 
     public function __construct(protected ImageUploadService $imageUploadService) {}
 
