@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import * as productService from '../../services/admin/productService';
 import * as categoryService from '../../services/admin/categoryService';
 import * as settingService from '../../services/admin/settingService';
+import * as sellerService from '../../services/admin/sellerService';
 import { useToast } from '../../context/ToastContext';
 import { extractErrorMessage } from '../../utils/format';
 import { Input, Select, Textarea, Checkbox } from '../../components/ui/FormField';
@@ -17,7 +18,7 @@ const emptyForm = () => ({
   name: '',
   sku: '',
   barcode: '',
-  seller_name: '',
+  seller_id: '',
   entry_date: todayLocal(),
   short_description: '',
   description: '',
@@ -41,6 +42,7 @@ export default function AdminProductForm() {
   const toast = useToast();
 
   const [categories, setCategories] = useState([]);
+  const [sellers, setSellers] = useState([]);
   const [form, setForm] = useState(emptyForm);
   const [product, setProduct] = useState(null);
   const [newImages, setNewImages] = useState([]);
@@ -139,6 +141,7 @@ export default function AdminProductForm() {
 
   useEffect(() => {
     categoryService.getCategories({ per_page: 100 }).then((data) => setCategories(data.data));
+    sellerService.getSellers().then(setSellers);
   }, []);
 
   function loadProduct() {
@@ -149,7 +152,7 @@ export default function AdminProductForm() {
         name: data.name,
         sku: data.sku,
         barcode: data.barcode || '',
-        seller_name: data.seller_name || '',
+        seller_id: data.seller_id ?? '',
         entry_date: data.entry_date || todayLocal(),
         short_description: data.short_description || '',
         description: data.description || '',
@@ -283,12 +286,13 @@ export default function AdminProductForm() {
               </Button>
             </div>
             <Input label="Barcode" value={form.barcode} onChange={(e) => setForm((f) => ({ ...f, barcode: e.target.value }))} />
-            <Input
-              label="Seller Name"
-              placeholder="e.g. the supplier/vendor you received this product from"
-              value={form.seller_name}
-              onChange={(e) => setForm((f) => ({ ...f, seller_name: e.target.value }))}
-            />
+            <div>
+              <Select label="Seller" value={form.seller_id} onChange={(e) => setForm((f) => ({ ...f, seller_id: e.target.value }))}>
+                <option value="">No seller</option>
+                {sellers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+              </Select>
+              <Link to="/admin/sellers" className="mt-1 inline-block text-xs text-emerald-700 hover:underline">+ Add or manage sellers</Link>
+            </div>
             <Input
               label="Product Entry Date"
               type="date"

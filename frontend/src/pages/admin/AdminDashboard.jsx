@@ -29,7 +29,7 @@ export default function AdminDashboard() {
 
   if (!data) return <LoadingSpinner className="min-h-[60vh]" />;
 
-  const { totals, recent_orders, recent_customers, charts } = data;
+  const { totals, recent_orders, recent_customers, charts, stale_price_products, stale_price_days } = data;
 
   return (
     <div className="space-y-6">
@@ -46,6 +46,49 @@ export default function AdminDashboard() {
         <StatCard label="Today's Sales" value={formatCurrency(totals.today_sales)} accent="text-emerald-700" />
         <StatCard label="Low Stock" value={totals.low_stock_products} accent="text-amber-600" />
         <StatCard label="Out of Stock" value={totals.out_of_stock_products} accent="text-red-600" />
+      </div>
+
+      <div className="rounded-xl border border-slate-200 bg-white p-4">
+        <h3 className="text-sm font-bold text-slate-900">
+          Prices not updated in {stale_price_days}+ days{' '}
+          <span className="font-semibold text-amber-600">({stale_price_products.length})</span>
+        </h3>
+        <p className="mb-3 mt-1 text-xs text-slate-500">
+          Active products whose Price, Sale Price or Cost Price hasn't changed recently, oldest first. Open one to review its price.
+        </p>
+        {stale_price_products.length === 0 ? (
+          <p className="py-4 text-center text-sm text-emerald-700">All prices are up to date.</p>
+        ) : (
+          <div className="max-h-96 overflow-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="sticky top-0 border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-500">
+                <tr>
+                  <th className="px-3 py-2">Product</th>
+                  <th className="px-3 py-2">SKU</th>
+                  <th className="px-3 py-2">Seller</th>
+                  <th className="px-3 py-2">Price</th>
+                  <th className="px-3 py-2">Last price update</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {stale_price_products.map((p) => (
+                  <tr key={p.id}>
+                    <td className="px-3 py-2">
+                      <Link to={`/admin/products/${p.id}`} className="font-medium text-emerald-700 hover:underline">{p.name}</Link>
+                    </td>
+                    <td className="px-3 py-2 text-slate-500">{p.sku}</td>
+                    <td className="px-3 py-2 text-slate-500">{p.seller || '—'}</td>
+                    <td className="px-3 py-2 text-slate-700">{formatCurrency(p.sale_price ?? p.price)}</td>
+                    <td className="px-3 py-2 text-slate-500">
+                      {formatDate(p.price_updated_at)}
+                      {p.days_since_update != null && <span className="text-xs text-amber-600"> · {p.days_since_update} days ago</span>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">

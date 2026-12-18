@@ -27,7 +27,7 @@ class ProductController extends Controller
     public function index(Request $request): JsonResponse
     {
         $products = Product::query()
-            ->with(['category:id,name,slug', 'images'])
+            ->with(['category:id,name,slug', 'seller:id,name', 'images'])
             ->withCount('reviews')
             ->when($request->filled('search'), fn ($q) => $q->search($request->string('search')))
             ->when($request->filled('category_id'), fn ($q) => $q->where('category_id', $request->input('category_id')))
@@ -68,14 +68,14 @@ class ProductController extends Controller
             return $product;
         });
 
-        $product->load(['category', 'images', 'variations.options', 'variations.inventory', 'inventory']);
+        $product->load(['category', 'seller', 'images', 'variations.options', 'variations.inventory', 'inventory']);
 
         return $this->success(new ProductResource($product), 'Product created successfully', 201);
     }
 
     public function show(Product $product): JsonResponse
     {
-        $product->load(['category', 'images', 'variations.options', 'variations.inventory', 'inventory'])
+        $product->load(['category', 'seller', 'images', 'variations.options', 'variations.inventory', 'inventory'])
             ->loadCount('reviews');
 
         return $this->success(new ProductResource($product));
@@ -102,7 +102,7 @@ class ProductController extends Controller
             $this->storeVideo($product, $request);
         });
 
-        $product->load(['category', 'images', 'variations.options', 'variations.inventory', 'inventory']);
+        $product->load(['category', 'seller', 'images', 'variations.options', 'variations.inventory', 'inventory']);
 
         return $this->success(new ProductResource($product), 'Product updated successfully');
     }

@@ -7,6 +7,7 @@ const NAV_ITEMS = [
   { to: '/admin', label: 'Dashboard', icon: '📊', end: true, permission: 'view-dashboard' },
   { to: '/admin/categories', label: 'Categories', icon: '🗂️', permission: 'manage-categories' },
   { to: '/admin/products', label: 'Products', icon: '📦', permission: 'manage-products' },
+  { to: '/admin/sellers', label: 'Sellers', icon: '🏪', permission: 'manage-products' },
   { to: '/admin/inventory', label: 'Inventory', icon: '📈', permission: 'manage-inventory' },
   { to: '/admin/orders', label: 'Orders', icon: '🧾', permission: 'manage-orders' },
   { to: '/admin/customers', label: 'Customers', icon: '🧑‍🤝‍🧑', permission: 'manage-orders' },

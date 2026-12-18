@@ -14,6 +14,8 @@ use Illuminate\Support\Carbon;
 
 class DashboardController extends Controller
 {
+    protected const STALE_PRICE_DAYS = 30;
+
     protected const REVENUE_STATUSES = ['confirmed', 'processing', 'packed', 'shipped', 'delivered'];
 
     public function index(): JsonResponse
@@ -45,6 +47,8 @@ class DashboardController extends Controller
                 ]),
             'recent_customers' => User::whereDoesntHave('roles')
                 ->latest()->take(10)->get(['id', 'name', 'email', 'created_at']),
+            'stale_price_days' => self::STALE_PRICE_DAYS,
+            'stale_price_products' => $this->stalePriceProducts(),
             'charts' => [
                 'daily_sales' => $this->dailySales(),
                 'monthly_sales' => $this->monthlySales(),
@@ -52,6 +56,27 @@ class DashboardController extends Controller
                 'top_selling_products' => $this->topSellingProducts(),
             ],
         ]);
+    }
+
+    // Active products only (an inactive product's price isn't being shown to anyone), oldest first.
+    protected function stalePriceProducts(): array
+    {
+        return Product::active()
+            ->priceNotUpdatedSince(self::STALE_PRICE_DAYS)
+            ->with('seller:id,name')
+            ->orderBy('price_updated_at')
+            ->get()
+            ->map(fn (Product $p) => [
+                'id' => $p->id,
+                'name' => $p->name,
+                'sku' => $p->sku,
+                'seller' => $p->seller?->name,
+                'price' => $p->price,
+                'sale_price' => $p->sale_price,
+                'price_updated_at' => $p->price_updated_at,
+                'days_since_update' => $p->price_updated_at ? (int) $p->price_updated_at->diffInDays(now()) : null,
+            ])
+            ->all();
     }
 
     protected function dailySales(): array

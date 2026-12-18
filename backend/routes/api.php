@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\Admin\CategoryController as AdminCategoryController
 use App\Http\Controllers\Api\Admin\CouponController as AdminCouponController;
 use App\Http\Controllers\Api\Admin\CustomerController;
 use App\Http\Controllers\Api\Admin\DashboardController;
+use App\Http\Controllers\Api\Admin\SellerController as AdminSellerController;
 use App\Http\Controllers\Api\Admin\InventoryController;
 use App\Http\Controllers\Api\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Api\Admin\ProductController as AdminProductController;
@@ -137,6 +138,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:sanctum'])->group(func
         Route::patch('products/{product}/toggle-status', [AdminProductController::class, 'toggleStatus']);
         Route::post('products/bulk-status', [AdminProductController::class, 'bulkUpdateStatus']);
         Route::post('products/generate-sku', [AdminProductController::class, 'generateSku']);
+        Route::apiResource('sellers', AdminSellerController::class)->except(['show']);
         Route::delete('products/{product}/images/{image}', [AdminProductController::class, 'deleteImage']);
         Route::patch('products/{product}/images/{image}/primary', [AdminProductController::class, 'setPrimaryImage']);
 

@@ -20,7 +20,7 @@ class Product extends Model
         'slug',
         'sku',
         'barcode',
-        'seller_name',
+        'seller_id',
         'entry_date',
         'short_description',
         'description',
@@ -43,6 +43,7 @@ class Product extends Model
         return [
             'specifications' => 'array',
             'entry_date' => 'date:Y-m-d',
+            'price_updated_at' => 'datetime',
             'price' => 'decimal:2',
             'sale_price' => 'decimal:2',
             'cost_price' => 'decimal:2',
@@ -54,6 +55,37 @@ class Product extends Model
             'best_seller' => 'boolean',
             'show_in_basket' => 'boolean',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (Product $product) {
+            if (! $product->exists) {
+                $product->price_updated_at = now();
+
+                return;
+            }
+
+            // Compare as numbers: re-saving "1850" against a stored "1850.00" isn't a price change.
+            foreach (['price', 'sale_price', 'cost_price'] as $field) {
+                if ($product->isDirty($field) && (float) $product->getOriginal($field) !== (float) $product->{$field}) {
+                    $product->price_updated_at = now();
+
+                    return;
+                }
+            }
+        });
+    }
+
+    public function scopePriceNotUpdatedSince(Builder $query, int $days): Builder
+    {
+        return $query->where(fn (Builder $q) => $q->whereNull('price_updated_at')
+            ->orWhere('price_updated_at', '<', now()->subDays($days)));
+    }
+
+    public function seller(): BelongsTo
+    {
+        return $this->belongsTo(Seller::class);
     }
 
     public function category(): BelongsTo

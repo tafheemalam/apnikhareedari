@@ -67,6 +67,7 @@ class ProductController extends Controller
 
         $product->load([
             'category',
+            'seller:id,name',
             'images',
             'variations' => fn ($q) => $q->active()->with(['options', 'inventory']),
             'inventory',
