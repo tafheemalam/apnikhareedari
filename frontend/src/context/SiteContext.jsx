@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import * as catalogService from '../services/catalogService';
 import * as basketService from '../services/basketService';
 import { consumeSitePrerenderedData } from '../utils/prerenderedData';
@@ -28,20 +28,18 @@ export function SiteProvider({ children }) {
   // something with it — at least one active basket to fill, and at least one
   // in-stock, basket-eligible product to put in it.
   const [hasBasketOption, setHasBasketOption] = useState(false);
-  const skipInitialCatalogFetchRef = useRef(!!seed);
 
   useEffect(() => {
-    if (skipInitialCatalogFetchRef.current) {
-      skipInitialCatalogFetchRef.current = false;
-    } else {
-      Promise.all([catalogService.getCategories(), catalogService.getPublicSettings()])
-        .then(([cats, publicSettings]) => {
-          setCategories(cats);
-          setSettings({ ...FALLBACK_SETTINGS, ...publicSettings });
-        })
-        .catch(() => {})
-        .finally(() => setLoading(false));
-    }
+    // Always fetch, even when seeded: the snapshot is only as fresh as the last
+    // deploy, so this swaps in live categories/settings (e.g. a category set to
+    // inactive, or a changed social link) right after the first paint.
+    Promise.all([catalogService.getCategories(), catalogService.getPublicSettings()])
+      .then(([cats, publicSettings]) => {
+        setCategories(cats);
+        setSettings({ ...FALLBACK_SETTINGS, ...publicSettings });
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
 
     Promise.all([
       basketService.getActiveBaskets(),
