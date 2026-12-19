@@ -136,6 +136,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth:sanctum'])->group(func
     Route::middleware('permission:manage-products')->group(function () {
         Route::apiResource('products', AdminProductController::class);
         Route::patch('products/{product}/toggle-status', [AdminProductController::class, 'toggleStatus']);
+        Route::patch('products/{product}/confirm-price', [AdminProductController::class, 'confirmPrice']);
         Route::post('products/bulk-status', [AdminProductController::class, 'bulkUpdateStatus']);
         Route::post('products/generate-sku', [AdminProductController::class, 'generateSku']);
         Route::apiResource('sellers', AdminSellerController::class)->except(['show']);

@@ -5,7 +5,9 @@ import {
   BarChart, Bar, PieChart, Pie, Cell,
 } from 'recharts';
 import * as dashboardService from '../../services/admin/dashboardService';
-import { formatCurrency, formatDate } from '../../utils/format';
+import { formatCurrency, formatDate, extractErrorMessage } from '../../utils/format';
+import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import Badge from '../../components/ui/Badge';
 
@@ -22,10 +24,27 @@ function StatCard({ label, value, accent = 'text-slate-900' }) {
 
 export default function AdminDashboard() {
   const [data, setData] = useState(null);
+  const [confirmingId, setConfirmingId] = useState(null);
+  const { user } = useAuth();
+  const toast = useToast();
+  const canManageProducts = (user?.permissions ?? []).includes('manage-products');
 
   useEffect(() => {
     dashboardService.getDashboard().then(setData);
   }, []);
+
+  async function handleConfirmPrice(product) {
+    setConfirmingId(product.id);
+    try {
+      await dashboardService.confirmProductPrice(product.id);
+      setData((d) => ({ ...d, stale_price_products: d.stale_price_products.filter((p) => p.id !== product.id) }));
+      toast.success(`Price confirmed for ${product.name}`);
+    } catch (err) {
+      toast.error(extractErrorMessage(err));
+    } finally {
+      setConfirmingId(null);
+    }
+  }
 
   if (!data) return <LoadingSpinner className="min-h-[60vh]" />;
 
@@ -68,6 +87,7 @@ export default function AdminDashboard() {
                   <th className="px-3 py-2">Seller</th>
                   <th className="px-3 py-2">Price</th>
                   <th className="px-3 py-2">Last price update</th>
+                  {canManageProducts && <th className="px-3 py-2">Action</th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -83,6 +103,17 @@ export default function AdminDashboard() {
                       {formatDate(p.price_updated_at)}
                       {p.days_since_update != null && <span className="text-xs text-amber-600"> · {p.days_since_update} days ago</span>}
                     </td>
+                    {canManageProducts && (
+                      <td className="px-3 py-2">
+                        <button
+                          onClick={() => handleConfirmPrice(p)}
+                          disabled={confirmingId === p.id}
+                          className="whitespace-nowrap text-xs font-medium text-emerald-700 hover:underline disabled:opacity-50"
+                        >
+                          {confirmingId === p.id ? 'Saving…' : 'Price is correct'}
+                        </button>
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>

@@ -119,6 +119,15 @@ class ProductController extends Controller
         return $this->success(null, 'Product deleted successfully');
     }
 
+    // Marks the current prices as reviewed so the product drops off the dashboard's stale-price list.
+    public function confirmPrice(Product $product): JsonResponse
+    {
+        $product->price_updated_at = now();
+        $product->save();
+
+        return $this->success(['id' => $product->id, 'price_updated_at' => $product->price_updated_at], 'Price confirmed');
+    }
+
     public function toggleStatus(Product $product): JsonResponse
     {
         $product->update(['status' => ! $product->status]);
