@@ -31,8 +31,8 @@ class ProductController extends Controller
 
                 $q->whereIn('category_id', $categoryIds);
             })
-            ->when($request->filled('min_price'), fn ($q) => $q->where('price', '>=', $request->input('min_price')))
-            ->when($request->filled('max_price'), fn ($q) => $q->where('price', '<=', $request->input('max_price')))
+            ->when($request->filled('min_price'), fn ($q) => $q->whereRaw('COALESCE(sale_price, price) >= ?', [$request->input('min_price')]))
+            ->when($request->filled('max_price'), fn ($q) => $q->whereRaw('COALESCE(sale_price, price) <= ?', [$request->input('max_price')]))
             ->when($request->filled('min_rating'), function ($q) use ($request) {
                 $q->having('reviews_avg_rating', '>=', $request->input('min_rating'));
             })
@@ -49,8 +49,8 @@ class ProductController extends Controller
             });
 
         $query = match ($request->input('sort')) {
-            'price_low_high' => $query->orderBy('price'),
-            'price_high_low' => $query->orderByDesc('price'),
+            'price_low_high' => $query->orderByRaw('COALESCE(sale_price, price) asc'),
+            'price_high_low' => $query->orderByRaw('COALESCE(sale_price, price) desc'),
             'popular' => $query->orderByDesc('reviews_count'),
             'best_selling' => $query->orderByDesc('best_seller')->latest(),
             default => $query->latest(),
