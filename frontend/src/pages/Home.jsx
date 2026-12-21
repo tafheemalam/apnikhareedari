@@ -91,13 +91,14 @@ export default function Home({ initialData } = {}) {
   const [state, setState] = useState(
     seed
       ? {
+          justLanded: seed.justLanded ?? [],
           featured: seed.featured,
           newArrivals: seed.newArrivals,
           bestSellers: seed.bestSellers,
           onSale: seed.onSale,
           loading: false,
         }
-      : { featured: [], newArrivals: [], bestSellers: [], onSale: [], loading: true },
+      : { justLanded: [], featured: [], newArrivals: [], bestSellers: [], onSale: [], loading: true },
   );
   const [banners, setBanners] = useState(seed ? seed.banners : []);
   const [bannersLoaded, setBannersLoaded] = useState(!!seed);
@@ -129,13 +130,15 @@ export default function Home({ initialData } = {}) {
     // this quietly swaps in live products/prices once they arrive.
     async function load() {
       try {
-        const [featured, newArrivals, bestSellers, onSale] = await Promise.all([
+        const [justLanded, featured, newArrivals, bestSellers, onSale] = await Promise.all([
+          catalogService.getProducts({ per_page: 8 }),
           catalogService.getProducts({ featured: 1, per_page: 10 }),
           catalogService.getProducts({ new_arrival: 1, per_page: 10 }),
           catalogService.getProducts({ best_seller: 1, per_page: 10 }),
           catalogService.getProducts({ on_sale: 1, per_page: 10 }),
         ]);
         setState({
+          justLanded: justLanded.data,
           featured: featured.data,
           newArrivals: newArrivals.data,
           bestSellers: bestSellers.data,
@@ -184,6 +187,31 @@ export default function Home({ initialData } = {}) {
             >
               Start Shopping
             </Link>
+          </div>
+        </section>
+      )}
+
+      {state.justLanded?.length > 0 && (
+        <section className="mx-auto max-w-7xl px-4 pt-6">
+          <div className="rounded-2xl bg-gradient-to-r from-emerald-50 to-amber-50 p-4 sm:p-5">
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="text-xl font-bold text-slate-900">
+                <span className="mr-2 rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-bold text-white align-middle">
+                  NEW
+                </span>
+                Just Landed
+              </h2>
+              <Link to="/shop" className="text-sm font-semibold text-emerald-700 hover:underline">
+                View all →
+              </Link>
+            </div>
+            <div className="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-2">
+              {state.justLanded.map((p) => (
+                <div key={p.id} className="w-40 shrink-0 snap-start sm:w-48">
+                  <ProductCard product={p} />
+                </div>
+              ))}
+            </div>
           </div>
         </section>
       )}

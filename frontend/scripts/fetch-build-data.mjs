@@ -68,7 +68,8 @@ export function flattenCategories(categories) {
 
 export async function fetchHomeData() {
   try {
-    const [featured, newArrivals, bestSellers, onSale, banners] = await Promise.all([
+    const [justLanded, featured, newArrivals, bestSellers, onSale, banners] = await Promise.all([
+      fetchProducts({ per_page: 8 }),
       fetchProducts({ featured: 1, per_page: 10 }),
       fetchProducts({ new_arrival: 1, per_page: 10 }),
       fetchProducts({ best_seller: 1, per_page: 10 }),
@@ -76,6 +77,7 @@ export async function fetchHomeData() {
       fetchBanners(),
     ]);
     return {
+      justLanded: justLanded.data,
       featured: featured.data,
       newArrivals: newArrivals.data,
       bestSellers: bestSellers.data,

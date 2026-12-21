@@ -2,7 +2,19 @@ import { Link } from 'react-router-dom';
 import { formatCurrency, formatDate } from '../utils/format';
 import StarRating from './ui/StarRating';
 
+const NEW_BADGE_DAYS = 14;
+
+// "NEW" for products entered in the last two weeks.
+export function isNewProduct(product) {
+  if (!product.entry_date) return false;
+  const entered = new Date(`${product.entry_date}T00:00:00`);
+  if (Number.isNaN(entered.getTime())) return false;
+  const ageDays = (Date.now() - entered.getTime()) / 86400000;
+  return ageDays <= NEW_BADGE_DAYS;
+}
+
 export default function ProductCard({ product }) {
+  const isNew = isNewProduct(product);
   const image = product.primary_image_url || product.images?.[0]?.url;
   const discountPercent =
     product.is_on_sale && product.price
@@ -35,6 +47,15 @@ export default function ProductCard({ product }) {
         {discountPercent > 0 && (
           <span className="absolute left-2 top-2 rounded-full bg-red-600 px-2 py-0.5 text-xs font-bold text-white">
             -{discountPercent}%
+          </span>
+        )}
+        {isNew && (
+          <span
+            className={`absolute left-2 rounded-full bg-emerald-600 px-2 py-0.5 text-xs font-bold text-white ${
+              discountPercent > 0 ? 'top-9' : 'top-2'
+            }`}
+          >
+            NEW
           </span>
         )}
         {!product.in_stock && (
