@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import * as catalogService from '../services/catalogService';
 import ProductCard from '../components/ProductCard';
@@ -77,6 +77,58 @@ function ProductRow({ title, products, viewAllHref, loading }) {
             ))}
       </div>
     </section>
+  );
+}
+
+// Auto-advancing product slider: swipe on touch screens, arrow buttons on
+// desktop. Pauses while hovered/touched; scrolls back to the start at the end.
+function ProductSlider({ products }) {
+  const trackRef = useRef(null);
+  const pausedRef = useRef(false);
+
+  function slide(direction) {
+    const el = trackRef.current;
+    if (!el) return;
+    const step = el.firstElementChild ? el.firstElementChild.offsetWidth + 12 : el.clientWidth / 2;
+    const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
+    if (direction > 0 && atEnd) el.scrollTo({ left: 0, behavior: 'smooth' });
+    else if (direction < 0 && el.scrollLeft <= 4) el.scrollTo({ left: el.scrollWidth, behavior: 'smooth' });
+    else el.scrollBy({ left: direction * step, behavior: 'smooth' });
+  }
+
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const timer = setInterval(() => {
+      if (!pausedRef.current) slide(1);
+    }, 3500);
+    return () => clearInterval(timer);
+  }, []);
+
+  const arrow =
+    'absolute top-1/2 z-10 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white text-lg font-bold text-slate-700 shadow-md hover:bg-emerald-600 hover:text-white sm:flex';
+
+  return (
+    <div
+      className="relative"
+      onMouseEnter={() => (pausedRef.current = true)}
+      onMouseLeave={() => (pausedRef.current = false)}
+      onTouchStart={() => (pausedRef.current = true)}
+      onTouchEnd={() => setTimeout(() => (pausedRef.current = false), 4000)}
+    >
+      <button type="button" aria-label="Previous products" onClick={() => slide(-1)} className={`${arrow} -left-3`}>
+        ‹
+      </button>
+      <div ref={trackRef} className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth">
+        {products.map((p) => (
+          <div key={p.id} className="w-40 shrink-0 snap-start sm:w-48">
+            <ProductCard product={p} />
+          </div>
+        ))}
+      </div>
+      <button type="button" aria-label="Next products" onClick={() => slide(1)} className={`${arrow} -right-3`}>
+        ›
+      </button>
+    </div>
   );
 }
 
@@ -205,13 +257,7 @@ export default function Home({ initialData } = {}) {
                 View all →
               </Link>
             </div>
-            <div className="slim-scrollbar -mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-3">
-              {state.justLanded.map((p) => (
-                <div key={p.id} className="w-40 shrink-0 snap-start sm:w-48">
-                  <ProductCard product={p} />
-                </div>
-              ))}
-            </div>
+            <ProductSlider products={state.justLanded} />
           </div>
         </section>
       )}

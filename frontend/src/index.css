@@ -28,3 +28,11 @@ body {
 .slim-scrollbar::-webkit-scrollbar-thumb:hover {
   background: #059669;
 }
+
+/* Hide the scrollbar on slider tracks (arrows / swipe / autoplay are used instead). */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
