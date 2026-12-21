@@ -119,10 +119,14 @@ export default function ProductListing({ mode = 'shop', initialData } = {}) {
   const heading =
     mode === 'category' ? activeCategory?.name || 'Category' : mode === 'search' ? `Search: "${searchParams.get('search') || ''}"` : 'Shop';
 
-  const seoTitle = mode === 'category' ? activeCategory?.name : mode === 'search' ? `Search results for "${searchParams.get('search') || ''}"` : 'Shop All Products';
+  const seoTitle = mode === 'category' ? (activeCategory?.name ? `${activeCategory.name} – Buy Online in Pakistan` : undefined) : mode === 'search' ? `Search results for "${searchParams.get('search') || ''}"` : 'Shop All Products';
+  const categoryIntro =
+    activeCategory?.description ||
+    `Shop ${activeCategory?.name || ''} online in Pakistan at great prices. Browse our latest ${activeCategory?.name || ''} products with Cash on Delivery and fast nationwide delivery from ApniKhareedari.`;
+  const emptyCategory = mode === 'category' && !loading && !error && result?.data.length === 0;
   const seoDescription =
     mode === 'category'
-      ? activeCategory?.description || `Shop ${activeCategory?.name || ''} online at ApniKhareedari — Pakistan's trusted online store with Cash on Delivery nationwide.`
+      ? categoryIntro
       : mode === 'shop'
       ? "Browse the full ApniKhareedari catalog — electronics, fashion, home essentials and more, with Cash on Delivery available nationwide."
       : undefined;
@@ -146,7 +150,7 @@ export default function ProductListing({ mode = 'shop', initialData } = {}) {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
-      <Seo title={seoTitle} description={seoDescription} path={seoPath} noindex={mode === 'search'} jsonLd={breadcrumbJsonLd} />
+      <Seo title={seoTitle} description={seoDescription} path={seoPath} noindex={mode === 'search' || emptyCategory} jsonLd={breadcrumbJsonLd} />
       <nav aria-label="Breadcrumb" className="mb-3 text-xs text-slate-500">
         <Link to="/" className="hover:text-emerald-700">Home</Link> /{' '}
         {mode === 'category' ? (
@@ -164,11 +168,11 @@ export default function ProductListing({ mode = 'shop', initialData } = {}) {
         )}
       </nav>
 
-      <h1 className={mode === 'category' && activeCategory?.description ? 'mb-2 text-2xl font-bold text-slate-900' : 'mb-6 text-2xl font-bold text-slate-900'}>
+      <h1 className={mode === 'category' && activeCategory ? 'mb-2 text-2xl font-bold text-slate-900' : 'mb-6 text-2xl font-bold text-slate-900'}>
         {heading}
       </h1>
-      {mode === 'category' && activeCategory?.description && (
-        <p className="mb-6 max-w-3xl text-sm text-slate-600">{activeCategory.description}</p>
+      {mode === 'category' && activeCategory && (
+        <p className="mb-6 max-w-3xl text-sm text-slate-600">{categoryIntro}</p>
       )}
 
       <div className="flex flex-col gap-6 lg:flex-row">

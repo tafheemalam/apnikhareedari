@@ -37,8 +37,21 @@ class SitemapController extends Controller
             ])
         );
 
+        // Categories with no active products (their own or their subcategories')
+        // are left out: Google treats empty listing pages as soft 404s.
+        $productCounts = Product::where('status', true)
+            ->selectRaw('category_id, COUNT(*) as total')
+            ->groupBy('category_id')
+            ->pluck('total', 'category_id');
+
+        $categories = Category::active()->get(['id', 'parent_id', 'slug', 'updated_at']);
+        $childTotals = $categories->groupBy('parent_id')
+            ->map(fn ($children) => $children->sum(fn ($child) => $productCounts[$child->id] ?? 0));
+
         $urls = $urls->merge(
-            Category::active()->get(['slug', 'updated_at'])->map(fn ($category) => [
+            $categories->filter(
+                fn ($category) => (($productCounts[$category->id] ?? 0) + ($childTotals[$category->id] ?? 0)) > 0
+            )->map(fn ($category) => [
                 'loc' => $base.'/categories/'.$category->slug,
                 'lastmod' => $category->updated_at?->toAtomString(),
                 'changefreq' => 'weekly',
