@@ -205,7 +205,7 @@ export default function Home({ initialData } = {}) {
                 View all →
               </Link>
             </div>
-            <div className="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-2">
+            <div className="slim-scrollbar -mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-3">
               {state.justLanded.map((p) => (
                 <div key={p.id} className="w-40 shrink-0 snap-start sm:w-48">
                   <ProductCard product={p} />

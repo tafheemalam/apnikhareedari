@@ -8,3 +8,23 @@
 body {
   margin: 0;
 }
+
+/* Slim, rounded horizontal scrollbar for swipe rows (e.g. "Just Landed"). */
+.slim-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #34d399 transparent;
+}
+.slim-scrollbar::-webkit-scrollbar {
+  height: 6px;
+}
+.slim-scrollbar::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.06);
+  border-radius: 9999px;
+}
+.slim-scrollbar::-webkit-scrollbar-thumb {
+  background: #34d399;
+  border-radius: 9999px;
+}
+.slim-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #059669;
+}
