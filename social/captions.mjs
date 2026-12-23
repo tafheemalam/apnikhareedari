@@ -21,7 +21,7 @@ for (const s of specs) {
     cta,
   ].join('\n');
   const tags = '#apnikhareedari #pakistan #cashondelivery #onlineshoppingpakistan ' + s.ideal.map((x) => '#' + x.toLowerCase().replace(/[^a-z]/g, '')).join(' ');
-  md += `---\n\n## ${s.headline}  (image: out/${s.slug}.png)\n\n### Facebook\n\n\`\`\`\n${lines(`👉 Order now: ${link('facebook', 'post')}`)}\n\n${tags}\n\`\`\`\n\n### Instagram\n\n\`\`\`\n${lines('👉 Link in bio – tap "ApniKhareedari" and search this product\n   (or tap the link sticker on our Story)')}\n\n${tags}\n\`\`\`\n\nStory link sticker URL: ${link('instagram', 'story')}\n\n`;
+  md += `---\n\n## ${s.headline}  (image: out/${s.slug}.png)\n\n### Both (one post for Facebook + Instagram)\n\n\`\`\`\n${lines(`👉 Order: apnikhareedari.pk/products/${s.slug}\n   (Instagram: link in bio)`)}\n\n${tags}\n\`\`\`\n\n### Facebook\n\n\`\`\`\n${lines(`👉 Order now: ${link('facebook', 'post')}`)}\n\n${tags}\n\`\`\`\n\n### Instagram\n\n\`\`\`\n${lines('👉 Link in bio – tap "ApniKhareedari" and search this product\n   (or tap the link sticker on our Story)')}\n\n${tags}\n\`\`\`\n\nStory link sticker URL: ${link('instagram', 'story')}\n\n`;
 }
 writeFileSync(join(here, 'out', 'captions.md'), md);
 console.log('written');
