@@ -1,5 +1,5 @@
 // One 1080x1080 post with the three Nova storage boxes + caption file.
-// Usage: node generate-combo.mjs   (uses simple.json specs, order 4 -> 6 -> 8)
+// Usage: node generate-combo.mjs   (simple.json specs; 8-box big left 60%, 6 top-right, 4 bottom-right)
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
@@ -12,39 +12,53 @@ const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const API = 'https://apnikhareedari.pk/api';
 const num = (n) => Number(n).toLocaleString('en-US', { maximumFractionDigits: 0 });
 
-const specs = JSON.parse(readFileSync(join(here, 'simple.json'), 'utf8')).reverse();
+const specs = JSON.parse(readFileSync(join(here, 'simple.json'), 'utf8'));
 const cards = [];
 for (const spec of specs) {
   const p = (await (await fetch(`${API}/products/${spec.slug}`)).json()).data;
   const img = await fetch(p.images[spec.img].url);
   const buf = Buffer.from(await img.arrayBuffer());
   const dataUrl = `data:${img.headers.get('content-type')};base64,${buf.toString('base64')}`;
-  const [cx, cy, cw] = spec.crop;
-  const W = 316, scale = W / cw;
-  cards.push({ spec, p, dataUrl, cx, cy, scale, natW: sizeOf(buf) });
+  cards.push({ spec, p, dataUrl, crop: spec.crop, natW: sizeOf(buf) });
 }
 
+// Panel: blurred backdrop + square crop contained and centred.
+const panel = (c, x, y, w, h, big) => {
+  const [cx, cy, cw] = c.crop;
+  const side = Math.min(w, h), k = side / cw;
+  const left = (w - side) / 2 - cx * k, top = (h - side) / 2 - cy * k;
+  const kb = 1.25 * Math.max(w, h) / cw;
+  return `<div class="pn" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">
+    <img class="bg" src="${c.dataUrl}" style="width:${c.natW * kb}px;left:${(w - cw * kb) / 2 - cx * kb}px;top:${(h - cw * kb) / 2 - cy * kb}px">
+    <img src="${c.dataUrl}" style="width:${c.natW * k}px;left:${left}px;top:${top}px">
+    <div class="sz ${big ? 'big' : ''}">${c.spec.size}</div>
+    <div class="pt ${big ? 'big' : ''}">Rs ${num(c.p.current_price)}</div></div>`;
+};
+const [c8, c6, c4] = cards;
 const html = `<!doctype html><html><head><meta charset="utf-8"><style>
 *{box-sizing:border-box;margin:0}
 body{width:1080px;height:1080px;position:relative;overflow:hidden;font-family:'Segoe UI',Arial,sans-serif;background:linear-gradient(135deg,#fdf3e1,#e6f4ea)}
-h1{position:absolute;left:0;right:0;top:44px;text-align:center;font-size:76px;font-weight:900;color:#14352a;letter-spacing:-1px}
-.sub{position:absolute;left:50%;transform:translateX(-50%);top:140px;background:#ffd23f;color:#3b2a00;font-weight:800;font-size:32px;padding:10px 30px;border-radius:14px;box-shadow:0 4px 0 #d4a900;white-space:nowrap}
-.row{position:absolute;left:56px;right:56px;top:262px;display:flex;gap:16px}
-.card{width:316px;background:#fff;border-radius:30px;box-shadow:0 16px 40px rgba(20,53,42,.2);overflow:hidden;text-align:center}
-.ph{position:relative;width:316px;height:316px;overflow:hidden}
-.ph img{position:absolute}
-.n{background:#000;color:#fff;font-weight:800;font-size:34px;padding:16px 0 20px}
-.pr{background:#e11d48;color:#fff;font-weight:900;font-size:48px;padding:16px 0 18px}
-.tags{position:absolute;left:56px;right:56px;top:836px;display:flex;justify-content:center;gap:14px}
-.tags span{background:#fff;border:3px solid #14532d;color:#14532d;font-weight:800;font-size:24px;padding:6px 20px;border-radius:30px}
-.cod{position:absolute;left:0;right:0;bottom:0;height:100px;background:#14532d;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 56px}
-.cod .l{font-size:34px;font-weight:900}.cod .l em{font-style:normal;color:#ffd23f}
-.cod .r{font-size:30px;font-weight:800;background:#fff;color:#14532d;padding:10px 26px;border-radius:40px}
+h1{position:absolute;left:44px;top:26px;font-size:68px;line-height:1.1;font-weight:900;color:#c81e3a;letter-spacing:-1px;text-shadow:3px 3px 0 #fff}
+.tag{position:absolute;left:44px;top:116px;background:#ffd8a8;color:#3b2a00;font-weight:800;font-size:30px;padding:8px 26px;border-radius:14px;transform:rotate(-1.5deg)}
+.feat{position:absolute;right:40px;top:30px;display:flex;flex-direction:column;gap:10px}
+.feat span{background:#14532d;color:#fff;font-weight:800;font-size:22px;padding:8px 20px;border-radius:30px;text-align:center}
+.pn{position:absolute;border-radius:28px;overflow:hidden;background:#fff;box-shadow:0 10px 28px rgba(20,53,42,.25)}
+.pn img{position:absolute;max-width:none}
+.pn img.bg{filter:blur(22px) brightness(1.05)}
+.sz{position:absolute;left:14px;bottom:14px;background:#000;color:#fff;font-weight:800;font-size:28px;padding:10px 22px 12px;border-radius:20px}
+.sz.big{font-size:46px;padding:14px 34px 18px;border-radius:28px;left:20px;bottom:20px}
+.pt{position:absolute;right:14px;top:14px;background:#111;color:#fff;font-weight:900;font-size:36px;padding:8px 20px;border-radius:14px;border:3px solid #ffd23f;transform:rotate(3deg)}
+.pt.big{font-size:60px;padding:12px 30px;right:20px;top:20px;border-radius:18px}
+.cod{position:absolute;left:0;right:0;bottom:0;height:76px;background:#14532d;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 44px}
+.cod .l{font-size:30px;font-weight:900}.cod .l em{font-style:normal;color:#ffd23f}
+.cod .r{font-size:28px;font-weight:800;background:#fff;color:#14532d;padding:6px 24px;border-radius:40px}
 </style></head><body>
-<h1>Nova Storage Boxes</h1>
-<div class="sub">Choose Your Size • Locking Lid</div>
-<div class="row">${cards.map((c) => `<div class="card"><div class="ph"><img src="${c.dataUrl}" style="left:${-c.cx * c.scale}px;top:${-c.cy * c.scale}px;width:${c.natW * c.scale}px"></div><div class="n">${c.spec.size}</div><div class="pr">Rs ${num(c.p.current_price)}</div></div>`).join('')}</div>
-<div class="tags"><span>Dry Fruits</span><span>Snacks</span><span>Spices</span><span>Sweets</span></div>
+<h1>NOVA STORAGE BOX</h1>
+<div class="tag">Serve &amp; Store in Style • Locking Lid</div>
+<div class="feat"><span>BPA-Free</span><span>See-Through</span></div>
+${panel(c8, 44, 190, 620, 790, true)}
+${panel(c6, 676, 190, 360, 388, false)}
+${panel(c4, 676, 592, 360, 388, false)}
 <div class="cod"><div class="l">Cash on Delivery <em>•</em> All Pakistan</div><div class="r">apnikhareedari.pk</div></div>
 </body></html>`;
 
