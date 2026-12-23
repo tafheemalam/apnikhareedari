@@ -3,7 +3,7 @@
     "slug": "rotating-grain-dispenser",
     "headline": "Rotating Grain Dispenser",
     "tagline": "6-Grid Rice, Dal & Cereal Storage",
-    "badges": [["🔄", "360° Rotation"], ["🧩", "6 Compartments"], ["👆", "Easy Dispensing"], ["✅", "Food Grade"]],
+    "badges": [["🔄", "360° Rotation"], ["🧩", "6 Grids"], ["👆", "Easy Dispensing"], ["✅", "Food Grade"]],
     "ideal": ["Rice", "Lentils", "Beans", "Cereals", "Pulses"],
     "footer": "Keep Your Grains Fresh & Organized"
   },
@@ -18,8 +18,8 @@
   {
     "slug": "nova-8-compartment-storage-box-with-locking-lid-handle",
     "headline": "8-Compartment Storage Box",
-    "tagline": "Dry Fruit & Snack Organiser with Locking Lid",
-    "badges": [["🧩", "8 Compartments"], ["🔒", "Locking Lid"], ["🍃", "BPA-Free"], ["👀", "See-Through"]],
+    "tagline": "Dry Fruit & Snack Organiser",
+    "badges": [["🧩", "8 Sections"], ["🔒", "Locking Lid"], ["🍃", "BPA-Free"], ["👀", "See-Through"]],
     "ideal": ["Dry Fruits", "Snacks", "Sweets", "Spices"],
     "footer": "Serve & Store in Style"
   },
