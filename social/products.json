@@ -1,0 +1,50 @@
+[
+  {
+    "slug": "rotating-grain-dispenser",
+    "headline": "Rotating Grain Dispenser",
+    "tagline": "6-Grid Rice, Dal & Cereal Storage",
+    "badges": [["🔄", "360° Rotation"], ["🧩", "6 Compartments"], ["👆", "Easy Dispensing"], ["✅", "Food Grade"]],
+    "ideal": ["Rice", "Lentils", "Beans", "Cereals", "Pulses"],
+    "footer": "Keep Your Grains Fresh & Organized"
+  },
+  {
+    "slug": "insulated-stainless-steel-coffee-tumbler",
+    "headline": "Insulated Coffee Tumbler",
+    "tagline": "Leak-Proof Steel Travel Mug, 500 ml",
+    "badges": [["🔥", "Keeps Hot"], ["❄️", "Keeps Cold"], ["💧", "Leak-Proof Lid"], ["🛡️", "Stainless Steel"]],
+    "ideal": ["Coffee", "Tea", "Office", "Travel"],
+    "footer": "Your Drink, Your Temperature"
+  },
+  {
+    "slug": "nova-8-compartment-storage-box-with-locking-lid-handle",
+    "headline": "8-Compartment Storage Box",
+    "tagline": "Dry Fruit & Snack Organiser with Locking Lid",
+    "badges": [["🧩", "8 Compartments"], ["🔒", "Locking Lid"], ["🍃", "BPA-Free"], ["👀", "See-Through"]],
+    "ideal": ["Dry Fruits", "Snacks", "Sweets", "Spices"],
+    "footer": "Serve & Store in Style"
+  },
+  {
+    "slug": "cute-bus-shape-water-bottle-with-straw-and-carry-strap-for-kids",
+    "headline": "Kids Bus Water Bottle",
+    "tagline": "Sipper with Straw & Carry Strap",
+    "badges": [["🚌", "Fun Bus Shape"], ["🥤", "Easy Straw Sip"], ["🎒", "Carry Strap"], ["🎨", "4 Colours"]],
+    "ideal": ["School", "Picnic", "Travel", "Gifts"],
+    "footer": "Make Hydration Fun for Kids"
+  },
+  {
+    "slug": "mini-drawer-organizer-2-layer-with-rabbit-handles",
+    "headline": "Mini Drawer Organizer",
+    "tagline": "2-Layer Desktop Storage with Rabbit Handles",
+    "badges": [["🐰", "Cute Rabbit Handles"], ["🗂️", "2 Layers"], ["💄", "Makeup Ready"], ["📏", "Compact Size"]],
+    "ideal": ["Jewellery", "Makeup", "Stationery", "Desk"],
+    "footer": "Declutter Your Desk"
+  },
+  {
+    "slug": "cute-space-light-up-keychain",
+    "headline": "Space Light-Up Keychain",
+    "tagline": "Astronaut & Capsule LED Keyring",
+    "badges": [["💡", "LED Light-Up"], ["👨‍🚀", "Astronaut Design"], ["🔔", "Bell Charm"], ["🎁", "Gift Ready"]],
+    "ideal": ["Bags", "Keys", "Gifts", "Kids"],
+    "footer": "A Little Light for Every Bag"
+  }
+]
