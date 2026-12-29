@@ -1,0 +1,11 @@
+{
+  "out": "size-chart-hoodie",
+  "title": "Size Chart",
+  "subtitle": "Hoodie • Cargo Trouser • Cap  |  Inches",
+  "rows": [
+    ["Medium", "M", "19", "26"],
+    ["Large", "L", "20", "28"],
+    ["Extra Large", "XL", "22", "30"]
+  ],
+  "chips": ["Fabric: Fine Fleece", "Cargo Trouser Length: 38–40"]
+}

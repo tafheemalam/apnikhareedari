@@ -1,4 +1,4 @@
-// 1080x1080 size-chart post from sizechart.json -> out/size-chart.png
+// 1080x1080 size-chart post. Usage: node generate-sizechart.mjs [spec.json]  (default sizechart.json -> out/size-chart.png)
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
@@ -8,7 +8,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const out = join(here, 'out');
 mkdirSync(out, { recursive: true });
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
-const d = JSON.parse(readFileSync(join(here, 'sizechart.json'), 'utf8'));
+const d = JSON.parse(readFileSync(join(here, process.argv[2] || 'sizechart.json'), 'utf8'));
 
 const shirt = `<svg viewBox="0 0 400 420" overflow="visible" width="340" height="357">
 <path d="M130 20 L20 90 L60 160 L100 138 L100 400 L300 400 L300 138 L340 160 L380 90 L270 20 Q200 70 130 20Z" fill="#e6f4ea" stroke="#14532d" stroke-width="6" stroke-linejoin="round"/>
@@ -30,7 +30,7 @@ h1{position:absolute;left:0;right:0;top:48px;text-align:center;font-size:96px;fo
 .tbl td:last-child{border-radius:0 20px 20px 0}
 .tbl small{display:block;font-size:22px;color:#ffd23f;font-weight:700}
 .shirt{position:absolute;right:28px;top:330px}
-.note{position:absolute;left:56px;top:870px;width:968px;text-align:center;font-size:30px;font-weight:700;color:#14352a}
+.note{position:absolute;left:56px;top:870px;width:968px;text-align:center;font-size:30px;font-weight:700;color:#14352a}.chips{position:absolute;left:40px;right:40px;top:866px;display:flex;justify-content:center;gap:16px}.chips span{background:#fff;border:3px solid #14532d;color:#14532d;font-weight:800;font-size:28px;padding:8px 24px;border-radius:30px}
 .cod{position:absolute;left:0;right:0;bottom:0;height:96px;background:#14532d;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 56px}
 .cod .l{font-size:34px;font-weight:900}.cod .l em{font-style:normal;color:#ffd23f}
 .cod .r{font-size:30px;font-weight:800;background:#fff;color:#14532d;padding:10px 26px;border-radius:40px}
@@ -39,10 +39,10 @@ h1{position:absolute;left:0;right:0;top:48px;text-align:center;font-size:96px;fo
 <table class="tbl"><tr><th>Size</th><th>Chest</th><th>Length</th></tr>
 ${d.rows.map(([n, s, c, l]) => `<tr><td>${n}<small>${s}</small></td><td>${c}</td><td>${l}</td></tr>`).join('')}</table>
 <div class="shirt">${shirt}</div>
-<div class="note">Not sure? Choose the larger size for a relaxed fit.</div>
+${d.chips ? `<div class="chips">${d.chips.map((c) => `<span>${c}</span>`).join('')}</div>` : '<div class="note">Not sure? Choose the larger size for a relaxed fit.</div>'}
 <div class="cod"><div class="l">Cash on Delivery <em>•</em> All Pakistan</div><div class="r">apnikhareedari.pk</div></div>
 </body></html>`;
-writeFileSync(join(out, 'size-chart.html'), html);
+writeFileSync(join(out, `${d.out || 'size-chart'}.html`), html);
 execFileSync(CHROME, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--window-size=1080,1080', '--virtual-time-budget=3000',
-  `--screenshot=${resolve(out, 'size-chart.png')}`, 'file:///' + resolve(out, 'size-chart.html').replace(/\\/g, '/')], { stdio: 'ignore' });
+  `--screenshot=${resolve(out, `${d.out || 'size-chart'}.png`)}`, 'file:///' + resolve(out, `${d.out || 'size-chart'}.html`).replace(/\\/g, '/')], { stdio: 'ignore' });
 console.log('done');
