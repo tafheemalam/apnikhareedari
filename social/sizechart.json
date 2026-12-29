@@ -1,0 +1,9 @@
+{
+  "title": "Size Chart",
+  "subtitle": "Measurements in inches",
+  "rows": [
+    ["Medium", "M", "18 / 19", "24"],
+    ["Large", "L", "20 / 21", "26"],
+    ["Extra Large", "XL", "22 / 23", "29"]
+  ]
+}
