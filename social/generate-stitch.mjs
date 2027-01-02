@@ -1,0 +1,57 @@
+// Elegant portrait post (1080x1350) in the "Stitch" style: serif title, 1 big + 2 small photos, maroon price pill.
+// Usage: node generate-stitch.mjs [slug ...]   (specs in stitch.json; photos = indexes into the product's images)
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const out = join(here, 'out');
+mkdirSync(out, { recursive: true });
+const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const API = 'https://apnikhareedari.pk/api';
+const num = (n) => Number(n).toLocaleString('en-US', { maximumFractionDigits: 0 });
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const specs = JSON.parse(readFileSync(join(here, 'stitch.json'), 'utf8'));
+const wanted = process.argv.slice(2);
+
+for (const spec of specs.filter((s) => !wanted.length || wanted.includes(s.slug))) {
+  const p = (await (await fetch(`${API}/products/${spec.slug}`)).json()).data;
+  const urls = [];
+  for (const i of spec.photos) {
+    const r = await fetch(p.images[i].url);
+    urls.push(`data:${r.headers.get('content-type')};base64,${Buffer.from(await r.arrayBuffer()).toString('base64')}`);
+  }
+  const on = p.is_on_sale && Number(p.price) > Number(p.current_price);
+  const html = `<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}
+body{width:1080px;height:1350px;position:relative;overflow:hidden;font-family:Georgia,'Times New Roman',serif;background:linear-gradient(170deg,#f1e4cd 0%,#e7d2ae 100%)}
+.arc{position:absolute;border-radius:50%;background:#dcc39a;opacity:.55}
+.topbar{position:absolute;left:330px;right:0;top:0;height:14px;background:#3b2418}
+h1{position:absolute;left:0;right:130px;top:50px;text-align:center;font-size:${spec.title.length > 22 ? 58 : spec.title.length > 16 ? 66 : 88}px;font-weight:400;letter-spacing:3px;text-transform:uppercase;color:#3b2418;white-space:nowrap;padding:0 40px}
+.tag{position:absolute;left:0;right:0;top:172px;text-align:center;font-size:46px;font-style:italic;color:#3b2418}
+.ribbon{position:absolute;right:26px;top:0;width:110px;height:150px;background:linear-gradient(160deg,#e9cf8c,#b58a32 55%,#e3c373);clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);display:flex;align-items:flex-start;justify-content:center;padding-top:40px;font:700 34px Georgia,serif;color:#3b2418}
+.fr{position:absolute;background:#fff;padding:12px;border-radius:44px;box-shadow:0 18px 40px rgba(59,36,24,.3);overflow:hidden}
+.fr div{width:100%;height:100%;border-radius:32px;background-size:cover;background-position:center}
+.price{position:absolute;left:56px;top:1070px;min-width:430px;background:linear-gradient(#7a1232,#560c24);color:#fff;border:6px solid #d6b15a;border-radius:34px;padding:16px 40px;text-align:center;font:700 62px 'Segoe UI',Arial,sans-serif;box-shadow:0 10px 24px rgba(0,0,0,.3)}
+.price s{display:block;font-size:28px;font-weight:500;color:#f1d9b0;margin-top:2px}
+.bar{position:absolute;left:0;right:0;bottom:0;height:100px;background:#3b2418;color:#f7ecd9;display:flex;align-items:center;justify-content:space-between;padding:0 40px;font:500 32px 'Segoe UI',Arial,sans-serif}
+</style></head><body>
+<div class="arc" style="width:760px;height:760px;left:-300px;top:760px"></div>
+<div class="arc" style="width:620px;height:620px;right:-260px;top:-180px;opacity:.35"></div>
+<div class="topbar"></div>
+<h1>${esc(spec.title)}</h1>
+<div class="tag">${esc(spec.tagline)}</div>
+<div class="ribbon">NEW</div>
+<div class="fr" style="left:50px;top:270px;width:660px;height:760px"><div style="background-image:url(${urls[0]})"></div></div>
+<div class="fr" style="left:740px;top:300px;width:290px;height:340px;transform:rotate(3deg)"><div style="background-image:url(${urls[1]})"></div></div>
+<div class="fr" style="left:730px;top:690px;width:300px;height:340px;transform:rotate(-3deg)"><div style="background-image:url(${urls[2]})"></div></div>
+<div class="price">Rs. ${num(p.current_price)}${on ? `<s>Rs. ${num(p.price)}</s>` : ''}</div>
+<div class="bar"><span>Cash on Delivery - All Pakistan</span><span>https://apnikhareedari.pk</span></div>
+</body></html>`;
+  const base = `${spec.slug}-stitch`;
+  writeFileSync(join(out, base + '.html'), html);
+  execFileSync(CHROME, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--window-size=1080,1350', '--virtual-time-budget=4000',
+    `--screenshot=${resolve(out, base + '.png')}`, 'file:///' + resolve(out, base + '.html').replace(/\\/g, '/')], { stdio: 'ignore' });
+  console.log('made', join(out, base + '.png'));
+}
