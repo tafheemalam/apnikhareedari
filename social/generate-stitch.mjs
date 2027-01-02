@@ -31,8 +31,8 @@ body{width:1080px;height:1350px;position:relative;overflow:hidden;font-family:Ge
 h1{position:absolute;left:0;right:130px;top:50px;text-align:center;font-size:${spec.title.length > 22 ? 58 : spec.title.length > 16 ? 66 : 88}px;font-weight:400;letter-spacing:3px;text-transform:uppercase;color:#3b2418;white-space:nowrap;padding:0 40px}
 .tag{position:absolute;left:0;right:0;top:172px;text-align:center;font-size:46px;font-style:italic;color:#3b2418}
 .ribbon{position:absolute;right:26px;top:0;width:110px;height:150px;background:linear-gradient(160deg,#e9cf8c,#b58a32 55%,#e3c373);clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);display:flex;align-items:flex-start;justify-content:center;padding-top:40px;font:700 34px Georgia,serif;color:#3b2418}
-.fr{position:absolute;background:#fff;padding:12px;border-radius:44px;box-shadow:0 18px 40px rgba(59,36,24,.3);overflow:hidden}
-.fr div{width:100%;height:100%;border-radius:32px;background-size:cover;background-position:center}
+.fr{z-index:1;position:absolute;background:#fff;padding:14px;border-radius:54px;box-shadow:0 22px 44px rgba(59,36,24,.38);overflow:hidden}
+.fr div{width:100%;height:100%;border-radius:42px;background-size:cover;background-position:center}
 .price{position:absolute;left:56px;top:1070px;min-width:430px;background:linear-gradient(#7a1232,#560c24);color:#fff;border:6px solid #d6b15a;border-radius:34px;padding:16px 40px;text-align:center;font:700 62px 'Segoe UI',Arial,sans-serif;box-shadow:0 10px 24px rgba(0,0,0,.3)}
 .price s{display:block;font-size:28px;font-weight:500;color:#f1d9b0;margin-top:2px}
 .bar{position:absolute;left:0;right:0;bottom:0;height:100px;background:#3b2418;color:#f7ecd9;display:flex;align-items:center;justify-content:space-between;padding:0 40px;font:500 32px 'Segoe UI',Arial,sans-serif}
@@ -43,9 +43,9 @@ h1{position:absolute;left:0;right:130px;top:50px;text-align:center;font-size:${s
 <h1>${esc(spec.title)}</h1>
 <div class="tag">${esc(spec.tagline)}</div>
 <div class="ribbon">NEW</div>
-<div class="fr" style="left:50px;top:270px;width:660px;height:760px"><div style="background-image:url(${urls[0]})"></div></div>
-<div class="fr" style="left:740px;top:300px;width:290px;height:340px;transform:rotate(3deg)"><div style="background-image:url(${urls[1]})"></div></div>
-<div class="fr" style="left:730px;top:690px;width:300px;height:340px;transform:rotate(-3deg)"><div style="background-image:url(${urls[2]})"></div></div>
+<div class="fr" style="left:50px;top:270px;width:700px;height:740px"><div style="background-image:url(${urls[0]})"></div></div>
+<div class="fr" style="left:660px;top:318px;width:380px;height:410px;transform:rotate(3deg)"><div style="background-image:url(${urls[1]})"></div></div>
+<div class="fr" style="left:630px;top:780px;width:410px;height:390px;transform:rotate(-3deg)"><div style="background-image:url(${urls[2]})"></div></div>
 <div class="price">Rs. ${num(p.current_price)}${on ? `<s>Rs. ${num(p.price)}</s>` : ''}</div>
 <div class="bar"><span>Cash on Delivery - All Pakistan</span><span>https://apnikhareedari.pk</span></div>
 </body></html>`;
